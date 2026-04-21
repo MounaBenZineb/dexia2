@@ -1,0 +1,1 @@
+"""moveit_bridge package."""

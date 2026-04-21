@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="lib/blockly/blockly_compressed.js"></script>
+  <script src="lib/blockly/blocks_compressed.js"></script>
+  <script src="lib/blockly/javascript_compressed.js"></script>
+  <script src="lib/blockly/msg/fr.js"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #ffffff; font-family: 'Inter', sans-serif; }
+    #blocklyDiv { height: 100vh; width: 100vw; }
+    .blocklyMainBackground { stroke: #f0f0f0 !important; fill: #ffffff !important; }
+    .blocklyToolboxContents { background-color: #f8f9fa; width: 140px; border-right: 1px solid #e9ecef; }
+    .blocklyTreeRow { height: 32px !important; line-height: 32px !important; margin: 4px 6px !important; border-radius: 6px !important; }
+    .blocklyTreeLabel { color: #495057 !important; font-size: 11px !important; font-weight: 500 !important; }
+    .blocklyTreeSelected .blocklyTreeLabel { color: #212529 !important; font-weight: 600 !important; }
+    .blocklyTreeIcon { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="blocklyDiv"></div>
+  
+  <xml id="toolbox" style="display: none">
+    <category name="Logic" colour="#5C81A6">
+        <block type="controls_if"></block>
+        <block type="logic_compare"></block>
+        <block type="logic_operation"></block>
+        <block type="logic_negate"></block>
+        <block type="logic_boolean"></block>
+        <block type="logic_null"></block>
+        <block type="dexia_logic_try"></block>
+    </category>
+    <category name="Loops" colour="#5BA55B">
+        <block type="controls_repeat_ext"><value name="TIMES"><shadow type="math_number"><field name="NUM">10</field></shadow></value></block>
+        <block type="controls_whileUntil"></block>
+        <block type="controls_for"></block>
+        <block type="controls_forEach"></block>
+        <block type="controls_flow_statements"></block>
+    </category>
+    <category name="Math" colour="#5C6BC0">
+        <block type="math_number"></block>
+        <block type="math_arithmetic"></block>
+        <block type="math_round"></block>
+        <block type="math_random_int"></block>
+    </category>
+    <category name="Lists" colour="#7E57C2">
+        <block type="lists_create_empty"></block>
+        <block type="lists_create_with"></block>
+        <block type="lists_length"></block>
+        <block type="lists_isEmpty"></block>
+    </category>
+    <category name="Variables" colour="#A55B80" custom="VARIABLE"></category>
+    <category name="Functions" colour="#995BA5" custom="PROCEDURE"></category>
+    <category name="Utility" colour="#A1887F">
+        <block type="dexia_wait"></block>
+        <block type="dexia_comment"></block>
+        <block type="dexia_breakpoint"></block>
+    </category>
+    <category name="Arm" colour="#2E7D32">
+        <block type="dexia_arm_learning"></block>
+        <block type="dexia_arm_speed"></block>
+    </category>
+    <category name="Movement" colour="#1E88E5">
+        <block type="dexia_move_joints_data"></block>
+        <block type="dexia_move_joints"></block>
+        <block type="dexia_saved_pose"></block>
+        <block type="dexia_move_pose_data"></block>
+        <block type="dexia_move_pose"></block>
+        <block type="dexia_pick"></block>
+        <block type="dexia_place"></block>
+    </category>
+    <category name="I/O" colour="#D32F2F">
+        <block type="dexia_io_pin"></block>
+        <block type="dexia_io_mode"></block>
+        <block type="dexia_io_state_set"></block>
+        <block type="dexia_io_state_get"></block>
+    </category>
+    <category name="Tool" colour="#CF8B2E">
+        <block type="dexia_tool_scan"></block>
+        <block type="dexia_tool_gripper_action"></block>
+        <block type="dexia_tool_vacuum"></block>
+        <block type="dexia_tcp_toggle"></block>
+    </category>
+    <category name="Sound" colour="#FFAB91">
+        <block type="dexia_snd_volume"></block>
+        <block type="dexia_snd_play"></block>
+    </category>
+    <category name="Light" colour="#EC407A">
+        <block type="dexia_led_set_color"></block>
+        <block type="dexia_led_animation"></block>
+    </category>
+  </xml>
+
+  <script>
+    // --- SECURITE : On définit la fonction de lecture tout de suite ---
+    window.getProgramJSON = function() {
+        if (!window.workspace) return "[]";
+        
+        // Initialisation indispensable pour lire les valeurs des blocs (boucles, calculs)
+        Blockly.JavaScript.init(workspace);
+        
+        var topBlocks = workspace.getTopBlocks(true);
+        var program = [];
+
+        function parse(block) {
+            if (!block) return null;
+            var step = { type: block.type };
+            if (block.type === 'dexia_move_joints') {
+                var v = workspace.getBlockById(block.getInputTargetBlock('JOINTS')?.id);
+                step.type = "move";
+                step.joints = v ? [v.getFieldValue('J1')||0, v.getFieldValue('J2')||0, v.getFieldValue('J3')||0, v.getFieldValue('J4')||0, v.getFieldValue('J5')||0, v.getFieldValue('J6')||0] : [0,0,0,0,0,0];
+            } else if (block.type === 'dexia_move_pose') {
+                var v = workspace.getBlockById(block.getInputTargetBlock('POSE')?.id);
+                step.type = "pose";
+                step.pose = v ? [v.getFieldValue('X')||0, v.getFieldValue('Y')||0, v.getFieldValue('Z')||0, 0,0,0] : [0.2,0,0.1, 0,0,0];
+            } else if (block.type === 'dexia_tool_gripper_action') {
+                step.type = "gripper";
+                step.state = block.getFieldValue('STATE');
+            } else if (block.type === 'dexia_wait') {
+                step.type = "wait";
+                step.duration = parseFloat(block.getFieldValue('DUR') || 1);
+            } else if (block.type === 'controls_repeat_ext') {
+                step.type = "loop";
+                step.count = parseInt(Blockly.JavaScript.valueToCode(block, 'TIMES', Blockly.JavaScript.ORDER_ATOMIC) || 1);
+                step.steps = [];
+                var c = block.getInputTargetBlock('DO');
+                while (c) { var s = parse(c); if(s) step.steps.push(s); c = c.getNextBlock(); }
+            }
+            return step;
+        }
+
+        topBlocks.forEach(b => {
+            var curr = b;
+            while(curr) { var s = parse(curr); if(s) program.push(s); curr = curr.getNextBlock(); }
+        });
+        return JSON.stringify(program);
+    };
+
+    // --- MISE EN PLACE DES BLOCS ---
+    try {
+        Blockly.Blocks['dexia_logic_try'] = { init: function() { this.appendDummyInput().appendField("Try").appendField(new Blockly.FieldNumber(10), "TIMES").appendField("times"); this.appendStatementInput("DO").appendField("do"); this.appendDummyInput().appendField("On failure, do:").appendField(new Blockly.FieldDropdown([["CONTINUE","CONTINUE"], ["STOP","STOP"]]), "ACTION"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#5C81A6"); } };
+        Blockly.Blocks['dexia_wait'] = { init: function() { this.appendDummyInput().appendField("Wait for").appendField(new Blockly.FieldNumber(1), "DUR").appendField("seconds"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#A1887F"); } };
+        Blockly.Blocks['dexia_comment'] = { init: function() { this.appendDummyInput().appendField("Comment:").appendField(new Blockly.FieldTextInput("..."), "TXT"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#A1887F"); } };
+        Blockly.Blocks['dexia_breakpoint'] = { init: function() { this.appendDummyInput().appendField("Break Point"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#A1887F"); } };
+        Blockly.Blocks['dexia_arm_learning'] = { init: function() { this.appendDummyInput().appendField(new Blockly.FieldDropdown([["Activate","ACTIVATE"], ["Deactivate","DEACTIVATE"]]), "MODE").appendField("learning mode"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#2E7D32"); } };
+        Blockly.Blocks['dexia_arm_speed'] = { init: function() { this.appendDummyInput().appendField("Set arm max. speed to").appendField(new Blockly.FieldNumber(100), "SPEED").appendField("%"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#2E7D32"); } };
+        Blockly.Blocks['dexia_move_joints_data'] = { init: function() { this.appendDummyInput().appendField("j").appendField(new Blockly.FieldNumber(0), "J1").appendField(new Blockly.FieldNumber(0), "J2").appendField(new Blockly.FieldNumber(0), "J3").appendField(new Blockly.FieldNumber(0), "J4").appendField(new Blockly.FieldNumber(0), "J5").appendField(new Blockly.FieldNumber(0), "J6"); this.setOutput(true, "Array"); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_move_joints'] = { init: function() { this.appendValueInput("JOINTS").setCheck("Array").appendField("Move joints"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_saved_pose'] = { init: function() { this.appendDummyInput().appendField("pose").appendField(new Blockly.FieldTextInput("home"), "NAME"); this.setOutput(true, "String"); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_move_pose_data'] = { init: function() { this.appendDummyInput().appendField("pose").appendField("x").appendField(new Blockly.FieldNumber(0.2), "X").appendField("y").appendField(new Blockly.FieldNumber(0), "Y").appendField("z").appendField(new Blockly.FieldNumber(0.1), "Z"); this.setOutput(true, "Array"); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_move_pose'] = { init: function() { this.appendValueInput("POSE").setCheck(["Array", "String"]).appendField("Move pose"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_pick'] = { init: function() { this.appendValueInput("POSE").setCheck(["Array", "String"]).appendField("Pick from pose"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_place'] = { init: function() { this.appendValueInput("POSE").setCheck(["Array", "String"]).appendField("Place from pose"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#1E88E5"); } };
+        Blockly.Blocks['dexia_io_pin'] = { init: function() { this.appendDummyInput().appendField(new Blockly.FieldDropdown([["1A","1A"],["1B","1B"],["2A","2A"],["2B","2B"]]), "PIN"); this.setOutput(true, "String"); this.setColour("#D32F2F"); } };
+        Blockly.Blocks['dexia_io_mode'] = { init: function() { this.appendValueInput("PIN").setCheck("String").appendField("Set Pin to mode").appendField(new Blockly.FieldDropdown([["INPUT","INPUT"], ["OUTPUT","OUTPUT"]]), "MODE"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#D32F2F"); } };
+        Blockly.Blocks['dexia_io_state_set'] = { init: function() { this.appendValueInput("PIN").setCheck("String").appendField("Set Pin to").appendField(new Blockly.FieldDropdown([["HIGH","HIGH"], ["LOW","LOW"]]), "STATE"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#D32F2F"); } };
+        Blockly.Blocks['dexia_io_state_get'] = { init: function() { this.appendValueInput("PIN").setCheck("String").appendField("Get Pin state"); this.setOutput(true, "String"); this.setColour("#D32F2F"); } };
+        Blockly.Blocks['dexia_tool_scan'] = { init: function() { this.appendDummyInput().appendField("Scan & Update tool"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#CF8B2E"); } };
+        Blockly.Blocks['dexia_tool_gripper_action'] = { init: function() { this.appendDummyInput().appendField("Action Pince:").appendField(new Blockly.FieldDropdown([["Ouvrir","open"], ["Fermer","close"]]), "STATE"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#CF8B2E"); } };
+        Blockly.Blocks['dexia_tool_vacuum'] = { init: function() { this.appendDummyInput().appendField(new Blockly.FieldDropdown([["Pull","PULL"], ["Push","PUSH"]]), "ACTION").appendField("air"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#CF8B2E"); } };
+        Blockly.Blocks['dexia_tcp_toggle'] = { init: function() { this.appendDummyInput().appendField(new Blockly.FieldDropdown([["Activate","ACTIVATE"], ["Deactivate","DEACTIVATE"]]), "MODE").appendField("TCP"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#CF8B2E"); } };
+        Blockly.Blocks['dexia_snd_volume'] = { init: function() { this.appendDummyInput().appendField("Set volume to").appendField(new Blockly.FieldNumber(100), "VOL").appendField("%"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#FFAB91"); } };
+        Blockly.Blocks['dexia_snd_play'] = { init: function() { this.appendDummyInput().appendField("Play sound").appendField(new Blockly.FieldTextInput("beep"), "SND"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#FFAB91"); } };
+        Blockly.Blocks['dexia_led_set_color'] = { init: function() { this.appendDummyInput().appendField("Set LED color").appendField(new Blockly.FieldTextInput("#ff0000"), "COL"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#EC407A"); } };
+        Blockly.Blocks['dexia_led_animation'] = { init: function() { this.appendDummyInput().appendField("LED").appendField(new Blockly.FieldDropdown([["Rainbow","RAINBOW"],["Chase","CHASE"]]), "ANIM"); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#EC407A"); } };
+
+        // Injection
+        window.workspace = Blockly.inject('blocklyDiv', {
+            toolbox: document.getElementById('toolbox'),
+            media: 'lib/blockly/media/',
+            zoom: {controls: true, wheel: true, startScale: 1.0},
+            grid: {spacing: 25, length: 3, colour: '#e0e0e0', snap: true}
+        });
+    } catch (e) { console.error("Blockly Error:", e); }
+  </script>
+</body>
+</html>

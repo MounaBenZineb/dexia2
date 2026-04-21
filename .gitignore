@@ -7,3 +7,6 @@ __pycache__/
 .vbox_shared/
 *.swp
 *.bak
+.venv/
+venv/
+.env

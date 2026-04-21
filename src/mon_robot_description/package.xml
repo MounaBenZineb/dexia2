@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mon_robot_description</name>
+  <version>0.0.1</version>
+  <description>Description package for custom 6-DOF arm with parallel gripper.</description>
+
+  <maintainer email="bessma@example.com">bessma</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

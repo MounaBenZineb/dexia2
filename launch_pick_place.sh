@@ -9,7 +9,7 @@ echo "  🦾 Lancement Pick & Place MTC (Terminal 2)"
 echo "=========================================="
 
 source /opt/ros/humble/setup.bash
-source ~/ws_moveit/install/setup.bash
+source /home/bessma/Desktop/ws_moveit/install/setup.bash
 
 echo "✅ ROS 2 Humble sourcé"
 echo "🚀 Lancement du nœud MTC pick_place_demo..."

@@ -1,115 +1,137 @@
-"""Start MoveIt stack + ros2_control + moveit_bridge without external RViz."""
+"""Start a full Dexia MoveIt stack (RViz + move_group + joint controls)."""
 
 import os
+import yaml
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition, UnlessCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from moveit_configs_utils import MoveItConfigsBuilder
+
+
+def _load_yaml(path: str) -> dict:
+    with open(path, encoding="utf-8") as stream:
+        return yaml.safe_load(stream)
 
 
 def generate_launch_description() -> LaunchDescription:
-    ros2_control_hardware_type = DeclareLaunchArgument(
-        "ros2_control_hardware_type",
-        default_value="mock_components",
-        description="ROS2 control hardware interface type.",
-    )
+    hand_teleop_sim = LaunchConfiguration("hand_teleop_sim")
 
-    moveit_config = (
-        MoveItConfigsBuilder("moveit_resources_panda")
-        .robot_description(
-            file_path="config/panda.urdf.xacro",
-            mappings={
-                "ros2_control_hardware_type": LaunchConfiguration(
-                    "ros2_control_hardware_type"
-                )
-            },
-        )
-        .robot_description_semantic(file_path="config/panda.srdf")
-        .trajectory_execution(file_path="config/gripper_moveit_controllers.yaml")
-        .planning_pipelines(
-            pipelines=["ompl", "chomp", "pilz_industrial_motion_planner"]
-        )
-        .to_moveit_configs()
-    )
+    dexia_desc_dir = get_package_share_directory("mon_robot_description")
+    bridge_share = get_package_share_directory("moveit_bridge")
 
-    move_group_node = Node(
-        package="moveit_ros_move_group",
-        executable="move_group",
-        output="screen",
-        parameters=[moveit_config.to_dict()],
-        arguments=["--ros-args", "--log-level", "info"],
-    )
+    urdf_path = os.path.join(dexia_desc_dir, "urdf", "robot.urdf")
+    srdf_path = os.path.join(bridge_share, "config", "dexia.srdf")
+    kinematics_path = os.path.join(bridge_share, "config", "kinematics.yaml")
+    ompl_path = os.path.join(bridge_share, "config", "ompl_planning.yaml")
+    rviz_config_path = os.path.join(bridge_share, "config", "dexia_moveit.rviz")
+
+    with open(urdf_path, encoding="utf-8") as f:
+        robot_description = {"robot_description": f.read()}
+    with open(srdf_path, encoding="utf-8") as f:
+        robot_description_semantic = {"robot_description_semantic": f.read()}
+
+    ompl_config = _load_yaml(ompl_path)
+    kinematics_config = {"robot_description_kinematics": _load_yaml(kinematics_path)}
+
+    move_group_params = [
+        robot_description,
+        robot_description_semantic,
+        kinematics_config,
+        ompl_config,
+        {
+            "planning_pipelines": ["ompl"],
+            "default_planning_pipeline": "ompl",
+            "publish_robot_description": True,
+            "publish_robot_description_semantic": True,
+            "allow_trajectory_execution": True,
+            "capabilities": "move_group/ExecuteTaskSolutionCapability",
+        },
+        {
+            "trajectory_execution.allowed_execution_duration_scaling": 1.2,
+            "trajectory_execution.allowed_goal_duration_margin": 0.5,
+            "trajectory_execution.allowed_start_tolerance": 0.01,
+        },
+    ]
 
     static_tf_node = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
         name="static_transform_publisher",
         output="log",
-        arguments=["0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "world", "base_link"],
+        arguments=["0", "0", "0", "0", "0", "0", "world", "base_link"],
     )
 
     robot_state_publisher = Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
         name="robot_state_publisher",
-        output="both",
-        parameters=[moveit_config.robot_description],
-    )
-
-    ros2_controllers_path = os.path.join(
-        get_package_share_directory("moveit_resources_panda_moveit_config"),
-        "config",
-        "ros2_controllers.yaml",
-    )
-
-    ros2_control_node = Node(
-        package="controller_manager",
-        executable="ros2_control_node",
-        parameters=[ros2_controllers_path],
-        remappings=[
-            ("/controller_manager/robot_description", "/robot_description"),
-        ],
         output="screen",
+        parameters=[robot_description],
     )
 
-    joint_state_broadcaster_spawner = Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
+    # GUI sliders — désactivés en hand_teleop_sim (joint_states viennent du pont Servo).
+    joint_state_publisher_gui = Node(
+        package="joint_state_publisher_gui",
+        executable="joint_state_publisher_gui",
+        name="joint_state_publisher_gui",
+        output="screen",
+        parameters=[robot_description],
+        condition=UnlessCondition(hand_teleop_sim),
     )
 
-    arm_controller_spawner = Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["arm_controller", "-c", "/controller_manager"],
-    )
-
-    gripper_controller_spawner = Node(
-        package="controller_manager",
-        executable="spawner",
-        arguments=["gripper_controller", "-c", "/controller_manager"],
-    )
-
-    bridge_node = Node(
+    # Consomme /dexia_*_controller/joint_trajectory (MoveIt Servo) → /joint_states pour RViz + TF.
+    dexia_trajectory_bridge = Node(
         package="moveit_bridge",
-        executable="moveit_bridge_node",
-        name="moveit_bridge",
+        executable="dexia_trajectory_bridge_node",
+        name="dexia_trajectory_bridge",
         output="screen",
+        condition=IfCondition(hand_teleop_sim),
+        parameters=[
+            {"publish_joint_states": True},
+            {"streaming_joint_trajectory": True},
+            {"servo_stream_dt_fallback": 0.026},
+            {"min_point_delay_sec": 0.0},
+            {"last_point_settle_sec": 0.0},
+        ],
+    )
+
+    move_group_node = Node(
+        package="moveit_ros_move_group",
+        executable="move_group",
+        output="screen",
+        parameters=move_group_params,
+        arguments=["--ros-args", "--log-level", "info"],
+    )
+
+    rviz_node = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz2",
+        output="screen",
+        arguments=["-d", rviz_config_path],
+        parameters=[
+            robot_description,
+            robot_description_semantic,
+            kinematics_config,
+            ompl_config,
+        ],
     )
 
     return LaunchDescription(
         [
-            ros2_control_hardware_type,
+            DeclareLaunchArgument(
+                "hand_teleop_sim",
+                default_value="false",
+                description="If true: no joint_state_publisher_gui; bridge Servo joint_trajectory → /joint_states.",
+            ),
             static_tf_node,
             robot_state_publisher,
+            joint_state_publisher_gui,
+            dexia_trajectory_bridge,
             move_group_node,
-            ros2_control_node,
-            joint_state_broadcaster_spawner,
-            arm_controller_spawner,
-            gripper_controller_spawner,
-            bridge_node,
+            rviz_node,
         ]
     )

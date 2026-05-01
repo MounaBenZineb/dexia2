@@ -446,4 +446,15 @@
     <limit lower="0.0" upper="0.02" effort="10.0" velocity="0.2"/>
     <mimic joint="joint_7_left" multiplier="1.0" offset="0.0"/>
   </joint>
+
+  <!-- TCP IK : centre cinematique entre les deux doigts (joint_7).
+       Place exactement au milieu des origines des deux doigts:
+       gripper_left:  (+x, 0, 0.0162), gripper_right: (-x, 0, 0.0162). -->
+  <link name="grasp_frame"/>
+  <joint name="grasp_frame_joint" type="fixed">
+    <parent link="link_6"/>
+    <child link="grasp_frame"/>
+    <origin xyz="0 0 0.0162" rpy="0 0 0"/>
+  </joint>
+
 </robot>

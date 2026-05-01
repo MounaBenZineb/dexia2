@@ -8,12 +8,21 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(moveit_task_constructor_core REQUIRED)
+find_package(moveit_core REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(shape_msgs REQUIRED)
+find_package(moveit_msgs REQUIRED)
 find_package(moveit_ros_planning_interface REQUIRED)
+find_package(control_msgs REQUIRED)
+find_package(tf2_eigen REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(geometric_shapes REQUIRED)
 
 add_executable(mtc_node src/mtc_node.cpp)
+add_executable(pick_place_node src/pick_place_node.cpp)
 target_include_directories(mtc_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -22,15 +31,40 @@ ament_target_dependencies(
   mtc_node
   "moveit_task_constructor_core"
   "rclcpp"
+  "rclcpp_action"
   "std_msgs"
   "geometry_msgs"
+  "shape_msgs"
+  "moveit_msgs"
   "moveit_ros_planning_interface"
+  "control_msgs"
+)
+ament_target_dependencies(
+  pick_place_node
+  "moveit_task_constructor_core"
+  "moveit_core"
+  "rclcpp"
+  "std_msgs"
+  "geometry_msgs"
+  "moveit_msgs"
+  "moveit_ros_planning_interface"
+  "tf2_eigen"
+  "tf2_geometry_msgs"
+  "geometric_shapes"
 )
 
-install(TARGETS mtc_node
+install(TARGETS mtc_node pick_place_node
   DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
+  )
+
+install(DIRECTORY rviz
+  DESTINATION share/${PROJECT_NAME}
+  )
+
+install(DIRECTORY meshes
   DESTINATION share/${PROJECT_NAME}
   )
 

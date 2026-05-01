@@ -1,0 +1,80 @@
+# ═══════════════════════════════════════════════════════════════
+#  ompl_planning.yaml — Configuration OMPL pour MoveIt2
+#  Utilisé par : PipelinePlanner dans les Connect stages MTC
+# ═══════════════════════════════════════════════════════════════
+
+planning_plugin: ompl_interface/OMPLPlanner
+
+# Paramètres globaux
+request_adapters:
+  - default_planning_request_adapters/ResolveConstraintFrames
+  - default_planning_request_adapters/ValidateWorkspaceBounds
+  - default_planning_request_adapters/CheckStartStateBounds
+  - default_planning_request_adapters/CheckStartStateCollision
+
+response_adapters:
+  - default_planning_response_adapters/AddTimeOptimalParameterization
+  - default_planning_response_adapters/ValidateSolution
+  - default_planning_response_adapters/DisplayMotionPath
+
+# Paramètres de planification par défaut
+planner_configs:
+
+  # ── RRTConnect (RECOMMANDÉ pour pick & place) ──────────────
+  RRTConnect:
+    type: geometric::RRTConnect
+    range: 0.0        # 0 = auto-calculé par OMPL
+    longest_valid_segment_fraction: 0.005
+
+  # ── RRT avec goal bias ──────────────────────────────────────
+  RRT:
+    type: geometric::RRT
+    range: 0.0
+    goal_bias: 0.05
+
+  # ── PRM* (bon pour espaces complexes) ───────────────────────
+  PRMstar:
+    type: geometric::PRMstar
+
+  # ── LBKPIECE (rapide, bon pour hautes dimensions) ────────────
+  LBKPIECE:
+    type: geometric::LBKPIECE1
+    range: 0.0
+    border_fraction: 0.9
+    min_valid_path_fraction: 0.5
+
+  # ── BiTRRT (adaptatif) ───────────────────────────────────────
+  BiTRRT:
+    type: geometric::BiTRRT
+    range: 0.0
+    temp_change_factor: 0.1
+    init_temperature: 100.0
+    frountier_threshold: 0.0
+    frountier_node_ratio: 0.1
+
+  # ── EST ─────────────────────────────────────────────────────
+  EST:
+    type: geometric::EST
+    range: 0.0
+    goal_bias: 0.05
+
+# ── Configuration par groupe de planification ─────────────────
+arm:
+  default_planner_config: RRTConnect
+  planner_configs:
+    - RRTConnect
+    - RRT
+    - PRMstar
+    - LBKPIECE
+    - BiTRRT
+  # Paramètres OMPL pour ce groupe
+  projection_evaluator: joints(joint_1,joint_2)
+  longest_valid_segment_fraction: 0.005
+  enforce_joint_model_state_space: false
+  enforce_constrained_state_space: false
+
+gripper:
+  default_planner_config: RRTConnect
+  planner_configs:
+    - RRTConnect
+  longest_valid_segment_fraction: 0.01

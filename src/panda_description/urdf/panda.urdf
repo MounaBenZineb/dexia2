@@ -1,0 +1,456 @@
+<?xml version="1.0"?>
+<robot name="custom_arm">
+  <material name="white">
+    <color rgba="1 1 1 1"/>
+  </material>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Fixed_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Support_Leg_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Support_Leg_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Support_Leg_3.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Support_Leg_4.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Support_Leg_5.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.12" length="0.08"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_1">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.065" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rotating_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.065" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rotating_base_adapter_for_servo1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.065" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rotating_base_adapter_for_servo2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 -0.065" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rotating_base_central_cover.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.08"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_2">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.4"/>
+      <inertia ixx="0.012" ixy="0.0" ixz="0.0" iyy="0.012" iyz="0.0" izz="0.012"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.020 -0.114" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_part_for_shaft.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.114" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_for_servo.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.114" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_rotation_joint_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.114" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_rotation_joint_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.12 0.08"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_3">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.1"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.020 -0.240" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_Arm_joint_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.240" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_Arm_joint_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.240" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_Arm_joint_3.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.240" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_Arm_joint_4.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.240" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Forearm_Arm_joint_5.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.10 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_4">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.9"/>
+      <inertia ixx="0.008" ixy="0.0" ixz="0.0" iyy="0.008" iyz="0.0" izz="0.008"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.020 -0.2947" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Arm_part_for_servos.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.020 -0.2947" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Arm_part_for_shafts.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.08 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_5">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.7"/>
+      <inertia ixx="0.006" ixy="0.0" ixz="0.0" iyy="0.006" iyz="0.0" izz="0.006"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Servo_mount_for_gripper_rotation.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_joint__servo_.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_joint__shaft_.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_cover.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_servo_housing__rotary_part_.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_joint_connector.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_rack_and_shaft_housing.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0.0045 0.0155 -0.377" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_shaft_support.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.08 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="link_6">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.6"/>
+      <inertia ixx="0.005" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.005"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rotary_Body_of_the_Gripper.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rack_gear_housing.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_gear.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.08 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="gripper_left">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_finger_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rack_gear_1.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 0.06 0.02"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="gripper_right">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Gripper_finger_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.014 -0.4538" rpy="1.570796 0 0"/>
+      <geometry>
+        <mesh filename="package://mon_robot_description/meshes/Rack_gear_2.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.02 0.06 0.02"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="joint_1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link_1"/>
+    <origin xyz="0 0 0.065" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.57079633" upper="1.57079633" effort="20.0" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint_2" type="revolute">
+    <parent link="link_1"/>
+    <child link="link_2"/>
+    <origin xyz="0 -0.020 0.049" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.57079633" upper="1.57079633" effort="20.0" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint_3" type="revolute">
+    <parent link="link_2"/>
+    <child link="link_3"/>
+    <origin xyz="0 0 0.126" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.57079633" upper="1.57079633" effort="20.0" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint_4" type="revolute">
+    <parent link="link_3"/>
+    <child link="link_4"/>
+    <origin xyz="0 0 0.0547" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57079633" upper="1.57079633" effort="15.0" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint_5" type="revolute">
+    <parent link="link_4"/>
+    <child link="link_5"/>
+    <origin xyz="-0.0045 0.0045 0.0823" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1.57079633" upper="1.57079633" effort="15.0" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint_6" type="revolute">
+    <parent link="link_5"/>
+    <child link="link_6"/>
+    <origin xyz="0.0045 0.0015 0.0768" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57079633" upper="1.57079633" effort="10.0" velocity="2.0"/>
+  </joint>
+
+  <joint name="joint_7_left" type="prismatic">
+    <parent link="link_6"/>
+    <child link="gripper_left"/>
+    <origin xyz="0.012 0 0.0162" rpy="0 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0.0" upper="0.02" effort="10.0" velocity="0.2"/>
+  </joint>
+
+  <joint name="joint_7_right" type="prismatic">
+    <parent link="link_6"/>
+    <child link="gripper_right"/>
+    <origin xyz="-0.012 0 0.0162" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0.0" upper="0.02" effort="10.0" velocity="0.2"/>
+    <mimic joint="joint_7_left" multiplier="1.0" offset="0.0"/>
+  </joint>
+
+  <!-- TCP IK : centre géométrique exact entre les deux doigts du gripper
+       joint_7_left  origine : xyz=" 0.012  0  0.0162"
+       joint_7_right origine : xyz="-0.012  0  0.0162"
+       Centre (x moyen=0, y=0, z=0.0162) — symétrie parfaite -->
+  <link name="grasp_frame"/>
+  <joint name="grasp_frame_joint" type="fixed">
+    <parent link="link_6"/>
+    <child link="grasp_frame"/>
+    <origin xyz="0 0 0.0162" rpy="0 0 0"/>
+  </joint>
+
+</robot>

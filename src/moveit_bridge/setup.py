@@ -14,6 +14,21 @@ setup(
             [
                 "launch/moveit_bridge.launch.py",
                 "launch/dexia_moveit_stack.launch.py",
+                "launch/dexia_hand_teleop_moveit_stack.launch.py",
+                "launch/dexia_real_pickplace.launch.py",
+                "launch/dexia_real_headless.launch.py",
+            ],
+        ),
+        (
+            f"share/{package_name}/config",
+            [
+                "config/dexia.srdf",
+                "config/kinematics.yaml",
+                "config/ompl_planning.yaml",
+                "config/fake_controllers.yaml",
+                "config/dexia_real_controllers.yaml",
+                "config/dexia_calibration.yaml",
+                "config/dexia_moveit.rviz",
             ],
         ),
     ],
@@ -27,6 +42,9 @@ setup(
     entry_points={
         "console_scripts": [
             "moveit_bridge_node = moveit_bridge.moveit_bridge_node:main",
+            "arduino_bridge_node = moveit_bridge.arduino_bridge_node:main",
+            "dexia_trajectory_bridge_node = moveit_bridge.dexia_trajectory_bridge_node:main",
+            "joint_calibration_node = moveit_bridge.joint_calibration_node:main",
         ],
     },
 )

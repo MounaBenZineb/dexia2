@@ -1,0 +1,56 @@
+# ═══════════════════════════════════════════════════════════════
+#  fake_controllers.yaml — Contrôleurs simulés (fake hardware)
+#  Pour : ros2_control avec mock_components/GenericSystem
+# ═══════════════════════════════════════════════════════════════
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_action_controller:
+      type: position_controllers/GripperActionController
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 100.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: false
+    open_loop_control: true
+    allow_integration_in_goal_trajectories: true
+    # Paramètre TOTG (Time Optimal Trajectory Generation)
+    gains:
+      joint_1: {p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0}
+      joint_2: {p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0}
+      joint_3: {p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0}
+      joint_4: {p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0}
+      joint_5: {p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0}
+      joint_6: {p: 100.0, i: 0.01, d: 10.0, i_clamp: 1.0}
+
+gripper_action_controller:
+  ros__parameters:
+    joint: gripper_joint
+    action_monitor_rate: 20.0
+    allow_stalling: false
+    stall_velocity_threshold: 0.001
+    stall_timeout: 1.0
+    goal_tolerance: 0.01
+    max_effort: 100.0
+    allow_partial_joints_goal: false

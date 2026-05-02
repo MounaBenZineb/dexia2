@@ -44,6 +44,7 @@ setup(
             "moveit_bridge_node = moveit_bridge.moveit_bridge_node:main",
             "arduino_bridge_node = moveit_bridge.arduino_bridge_node:main",
             "dexia_trajectory_bridge_node = moveit_bridge.dexia_trajectory_bridge_node:main",
+            "dexia_command_joint_states_node = moveit_bridge.dexia_command_joint_states_node:main",
             "joint_calibration_node = moveit_bridge.joint_calibration_node:main",
         ],
     },

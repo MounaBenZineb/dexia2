@@ -7,3 +7,4 @@ initial_positions:
   joint_5: 0.0
   joint_6: 0.0
   joint_7_left: 0.02
+  joint_7_right: 0.02

@@ -253,7 +253,6 @@ def generate_launch_description():
         arguments=[
             "joint_state_broadcaster",
             "arm_controller",
-            "gripper_controller",
             "--controller-manager",
             "/controller_manager",
         ],

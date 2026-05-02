@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Symlink STL files from workspace ``3D Model/`` into ``meshes/`` for URDF package:// paths."""
+"""Symlink STL files from workspace mesh sources into ``meshes/`` for URDF package:// paths."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-# URDF mesh basename -> source filename under ``<ws>/3D Model/``
+# URDF mesh basename -> source filename under ``<ws>/hardware/meshes-3d/`` (ou ``3D Model/``)
 URDF_TO_SOURCE: dict[str, str] = {
     "Fixed_base.stl": "Fixed base.stl",
     "Support_Leg_1.stl": "Support Leg_1.stl",
@@ -48,18 +48,33 @@ URDF_TO_SOURCE: dict[str, str] = {
 }
 
 
-def _resolve_paths() -> tuple[Path, Path, Path]:
+def _mesh_source_dir(ws: Path) -> Path | None:
+    """STL sources: prefer ``hardware/meshes-3d/3D Model/`` when present."""
+    nested = ws / "hardware" / "meshes-3d" / "3D Model"
+    if nested.is_dir():
+        return nested
+    for rel in ("hardware/meshes-3d", "3D Model"):
+        d = ws / rel
+        if d.is_dir():
+            return d
+    return None
+
+
+def _resolve_paths() -> tuple[Path, Path | None, Path]:
     pkg = Path(__file__).resolve().parent.parent
     meshes = pkg / "meshes"
     ws = pkg.parent.parent
-    three_d = ws / "3D Model"
+    three_d = _mesh_source_dir(ws)
     return meshes, three_d, ws
 
 
 def main() -> int:
     meshes_dir, three_d, ws = _resolve_paths()
-    if not three_d.is_dir():
-        print(f"link_dexia_meshes: skip (no 3D Model dir): {three_d}", file=sys.stderr)
+    if three_d is None:
+        print(
+            "link_dexia_meshes: skip (no hardware/meshes-3d nor 3D Model under workspace)",
+            file=sys.stderr,
+        )
         return 0
 
     meshes_dir.mkdir(parents=True, exist_ok=True)

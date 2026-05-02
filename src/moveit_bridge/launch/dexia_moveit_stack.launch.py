@@ -6,8 +6,8 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.conditions import IfCondition, UnlessCondition
-from launch.substitutions import LaunchConfiguration
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -18,6 +18,7 @@ def _load_yaml(path: str) -> dict:
 
 def generate_launch_description() -> LaunchDescription:
     hand_teleop_sim = LaunchConfiguration("hand_teleop_sim")
+    use_joint_state_gui = LaunchConfiguration("use_joint_state_gui")
 
     dexia_desc_dir = get_package_share_directory("mon_robot_description")
     bridge_share = get_package_share_directory("moveit_bridge")
@@ -72,14 +73,43 @@ def generate_launch_description() -> LaunchDescription:
         parameters=[robot_description],
     )
 
-    # GUI sliders — désactivés en hand_teleop_sim (joint_states viennent du pont Servo).
+    # GUI sliders — désactivés si hand_teleop_sim (Servo) ou use_joint_state_gui=false (hand direct → /joint_states).
     joint_state_publisher_gui = Node(
         package="joint_state_publisher_gui",
         executable="joint_state_publisher_gui",
         name="joint_state_publisher_gui",
         output="screen",
         parameters=[robot_description],
-        condition=UnlessCondition(hand_teleop_sim),
+        condition=IfCondition(
+            PythonExpression(
+                [
+                    "'",
+                    hand_teleop_sim,
+                    "'.lower() != 'true' and '",
+                    use_joint_state_gui,
+                    "'.lower() == 'true'",
+                ]
+            )
+        ),
+    )
+
+    # Hand direct (/dexia/command/joints) → /joint_states (sans conflit avec joint_state_publisher_gui).
+    dexia_command_joint_states = Node(
+        package="moveit_bridge",
+        executable="dexia_command_joint_states_node",
+        name="dexia_command_joint_states",
+        output="screen",
+        condition=IfCondition(
+            PythonExpression(
+                [
+                    "'",
+                    hand_teleop_sim,
+                    "'.lower() != 'true' and '",
+                    use_joint_state_gui,
+                    "'.lower() != 'true'",
+                ]
+            )
+        ),
     )
 
     # Consomme /dexia_*_controller/joint_trajectory (MoveIt Servo) → /joint_states pour RViz + TF.
@@ -127,9 +157,15 @@ def generate_launch_description() -> LaunchDescription:
                 default_value="false",
                 description="If true: no joint_state_publisher_gui; bridge Servo joint_trajectory → /joint_states.",
             ),
+            DeclareLaunchArgument(
+                "use_joint_state_gui",
+                default_value="true",
+                description="If false with hand_teleop_sim=false: dexia_command_joint_states publishes /joint_states from /dexia/command/joints.",
+            ),
             static_tf_node,
             robot_state_publisher,
             joint_state_publisher_gui,
+            dexia_command_joint_states,
             dexia_trajectory_bridge,
             move_group_node,
             rviz_node,

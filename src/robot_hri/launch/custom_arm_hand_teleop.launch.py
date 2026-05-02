@@ -30,11 +30,6 @@ def generate_launch_description():
                 "dexia_moveit_stack.launch.py",
             )
         ),
-        launch_arguments={
-            "use_rviz": use_rviz,
-            "spawn_gripper": spawn_gripper,
-            "ros2_control_hardware_type": "mock_components",
-        }.items(),
     )
 
     hand_teleop_launch = IncludeLaunchDescription(

@@ -12,8 +12,8 @@
     moveit_simple_controller_manager:
       controller_names:
         - arm_controller
-        - gripper_controller
 
+      # Bras 6R + prisme préhenseur : une seule action FollowJointTrajectory (pas de 2e contrôleur sur joint_7).
       arm_controller:
         action_ns: follow_joint_trajectory
         type: FollowJointTrajectory
@@ -25,10 +25,5 @@
           - joint_4
           - joint_5
           - joint_6
-
-      gripper_controller:
-        action_ns: gripper_cmd
-        type: GripperCommand
-        default: true
-        joints:
           - joint_7_left
+          - joint_7_right

@@ -6,17 +6,23 @@
     <chain base_link="base_link" tip_link="grasp_frame"/>
   </group>
 
+  <group name="finger_right">
+    <joint name="joint_7_right"/>
+  </group>
+
   <group name="gripper">
     <joint name="joint_7_left"/>
+    <joint name="joint_7_right"/>
     <link name="gripper_left"/>
     <link name="gripper_right"/>
-    <passive_joint name="joint_7_right"/>
+    <link name="attach_frame"/>
   </group>
   <group name="whole_robot">
     <group name="arm"/>
     <group name="gripper"/>
   </group>
 
+  <!-- Chaîne arm → grasp_frame sur link_6 : pas de joint_7 dans le groupe arm. -->
   <group_state name="home" group="arm">
     <joint name="joint_1" value="1.5707"/>
     <joint name="joint_2" value="0"/>
@@ -28,14 +34,17 @@
 
   <group_state name="open" group="gripper">
     <joint name="joint_7_left" value="0.02"/>
+    <joint name="joint_7_right" value="0.02"/>
   </group_state>
 
   <group_state name="close" group="gripper">
     <joint name="joint_7_left" value="0.006"/>
+    <joint name="joint_7_right" value="0.006"/>
   </group_state>
 
   <group_state name="closed" group="gripper">
     <joint name="joint_7_left" value="0.006"/>
+    <joint name="joint_7_right" value="0.006"/>
   </group_state>
 
   <end_effector name="gripper" parent_link="grasp_frame" group="gripper" parent_group="arm"/>
@@ -74,5 +83,10 @@
   <disable_collisions link1="link_5" link2="gripper_right" reason="Never"/>
   <disable_collisions link1="link_6" link2="gripper_left" reason="Adjacent"/>
   <disable_collisions link1="link_6" link2="gripper_right" reason="Adjacent"/>
+  <disable_collisions link1="link_6" link2="grasp_frame" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left" link2="attach_frame" reason="Never"/>
   <disable_collisions link1="gripper_left" link2="gripper_right" reason="Never"/>
+  <disable_collisions link1="gripper_right" link2="attach_frame" reason="Never"/>
+  <disable_collisions link1="grasp_frame" link2="gripper_left" reason="Never"/>
+  <disable_collisions link1="grasp_frame" link2="gripper_right" reason="Never"/>
 </robot>

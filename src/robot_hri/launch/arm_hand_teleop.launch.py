@@ -38,6 +38,7 @@ def generate_launch_description():
     auto_start = LaunchConfiguration("auto_start")
 
     # ── 1. MoveIt stack (robot + controllers + RViz) ────────────────
+    # dexia_moveit_stack ne déclare que hand_teleop_sim ; ne pas lui passer d'autres clés (erreurs / comportements imprévisibles).
     moveit_stack_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -47,9 +48,8 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "use_rviz": use_rviz,
-            "spawn_gripper": spawn_gripper,
-            "ros2_control_hardware_type": "mock_components",
+            # Pas de sliders: /joint_states vient de dexia_command_joint_states (main → articulations).
+            "use_joint_state_gui": "false",
         }.items(),
     )
 
@@ -135,7 +135,7 @@ def generate_launch_description():
                 "place_target_xyz": [0.32, 0.22, 0.03],
                 "place_target_rgba": [0.1, 0.9, 0.3, 0.4],
                 "attach_link": "grasp_frame",
-                "touch_links": ["gripper_left", "gripper_right", "link_6"],
+                "touch_links": ["gripper_left", "gripper_right", "grasp_frame"],
                 "attach_distance_m": 0.15,
                 "scene_publish_period_sec": 1.5,
                 "initial_publish_count": 5,

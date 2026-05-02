@@ -18,7 +18,7 @@ class HandCameraSim(Node):
     def publish_frame(self):
         image = Image()
         image.header.stamp = self.get_clock().now().to_msg()
-        image.header.frame_id = "link_6"
+        image.header.frame_id = "grasp_frame"
         image.height = self.height
         image.width = self.width
         image.encoding = "rgb8"

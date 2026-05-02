@@ -3,6 +3,9 @@
   <material name="white">
     <color rgba="1 1 1 1"/>
   </material>
+  <material name="tcp_marker">
+    <color rgba="1 0.15 0.05 0.95"/>
+  </material>
 
   <link name="base_link">
     <inertial>
@@ -430,31 +433,60 @@
     <limit lower="-1.57079633" upper="1.57079633" effort="10.0" velocity="2.0"/>
   </joint>
 
-  <joint name="joint_7_left" type="prismatic">
+  <!-- Tip IK (centre pince sur link_6). Les joint_7 sont enfants de grasp_frame pour que MoveIt/MTC
+       n’utilisent pas gripper_left comme repère IK (erreur « pose reference frame gripper_left »). -->
+  <link name="grasp_frame">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.007"/>
+      </geometry>
+      <material name="tcp_marker"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.007"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="grasp_frame_joint" type="fixed">
     <parent link="link_6"/>
+    <child link="grasp_frame"/>
+    <origin xyz="0 -0.014 0.0162" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="joint_7_left" type="prismatic">
+    <parent link="grasp_frame"/>
     <child link="gripper_left"/>
-    <origin xyz="0.012 0 0.0162" rpy="0 0 0"/>
+    <origin xyz="0.012 0.014 0" rpy="0 0 0"/>
     <axis xyz="-1 0 0"/>
     <limit lower="0.0" upper="0.02" effort="10.0" velocity="0.2"/>
   </joint>
 
   <joint name="joint_7_right" type="prismatic">
-    <parent link="link_6"/>
+    <parent link="grasp_frame"/>
     <child link="gripper_right"/>
-    <origin xyz="-0.012 0 0.0162" rpy="0 0 0"/>
+    <origin xyz="-0.012 0.014 0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
     <limit lower="0.0" upper="0.02" effort="10.0" velocity="0.2"/>
-    <mimic joint="joint_7_left" multiplier="1.0" offset="0.0"/>
   </joint>
 
-  <!-- TCP IK : centre cinematique entre les deux doigts (joint_7).
-       Place exactement au milieu des origines des deux doigts:
-       gripper_left:  (+x, 0, 0.0162), gripper_right: (-x, 0, 0.0162). -->
-  <link name="grasp_frame"/>
-  <joint name="grasp_frame_joint" type="fixed">
-    <parent link="link_6"/>
-    <child link="grasp_frame"/>
-    <origin xyz="0 0 0.0162" rpy="0 0 0"/>
+  <!-- Attache planning scene : sur gripper_left (après joint_7) pour que l’objet suive la fermeture. -->
+  <!-- Pas de collision : enfant de gripper_left — une sphère ici provoquait « attach_frame colliding with gripper_left » au stage MTC. -->
+  <link name="attach_frame">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.005"/>
+      </geometry>
+      <material name="tcp_marker"/>
+    </visual>
+  </link>
+  <joint name="attach_frame_joint" type="fixed">
+    <parent link="gripper_left"/>
+    <child link="attach_frame"/>
+    <origin xyz="-0.012 -0.014 0" rpy="0 0 0"/>
   </joint>
 
 </robot>

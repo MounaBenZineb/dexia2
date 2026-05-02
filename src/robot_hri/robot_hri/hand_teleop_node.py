@@ -8,6 +8,7 @@ Publishes:
 """
 
 import os
+from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 import cv2
@@ -24,6 +25,18 @@ from sensor_msgs.msg import Image
 from std_msgs.msg import String
 
 # Hand connections hardcoded for compatibility across MediaPipe versions.
+def _workspace_root_for_models() -> str:
+    """Colcon workspace root: repo layout, then DEXIA_WORKSPACE, then ~/Desktop/ws_moveit (user home)."""
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "src" / "robot_hri").is_dir():
+            return str(parent)
+    env = os.environ.get("DEXIA_WORKSPACE", "").strip()
+    if env:
+        return str(Path(env).expanduser().resolve())
+    return str(Path.home() / "Desktop" / "ws_moveit")
+
+
 HAND_CONNECTIONS = [
     (0, 1), (1, 2), (2, 3), (3, 4),
     (0, 5), (5, 6), (6, 7), (7, 8),
@@ -117,7 +130,7 @@ class HandTeleopNode(Node):
         except Exception:
             pass
 
-        workspace_root = os.path.expanduser('~/Desktop/ws_moveit')
+        workspace_root = _workspace_root_for_models()
         candidates.append(os.path.join(workspace_root, 'src', 'robot_hri', 'models', filename))
         candidates.append(
             os.path.join(workspace_root, 'src', 'FrankaTeleop', 'handcv', 'config', filename)

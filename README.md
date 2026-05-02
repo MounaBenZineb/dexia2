@@ -3,6 +3,18 @@
 # ║  MoveIt2 + MTC  |  ros2 launch mtc_tutorial pick_place_demo.launch.py  ║
 # ╚══════════════════════════════════════════════════════════════════════════╝
 
+## Environnement local
+
+Invite et chemins utilisés dans ce dépôt : **`mouna@mouna:~/Desktop/ws_moveit$`** (soit **`/home/mouna/Desktop/ws_moveit`**). Les commandes `source ~/Desktop/ws_moveit/install/setup.bash` supposent ce workspace sous le répertoire personnel de l’utilisateur **mouna**.
+
+## Carte du dépôt (fonctionnalités)
+
+Les fonctionnalités (**interface graphique**, **pick & place**, **hand tracking**, **voix Gemini**, **manette**) sont décrites et lancées depuis le dossier **`features/`** (README + scripts `run.sh`). Le code ROS reste dans **`src/`** pour **colcon**.
+
+Voir : [features/README.md](features/README.md).
+
+**Documentation type PFE** (une fiche par fonctionnalité) : [docs/rapport-pfe/](docs/rapport-pfe/README.md).
+
 ## 📐 ARCHITECTURE TECHNIQUE COMPLÈTE
 
 ```
@@ -62,10 +74,10 @@
 
 ```bash
 # Lister les groupes de planification :
-cat ~/Desktop/ws_moveit/src/my_robot_moveit_config/config/robot.srdf | grep "group name"
+cat ~/Desktop/ws_moveit/src/moveit_bridge/config/dexia.srdf | grep "group name"
 
 # Lister les poses nommées :
-cat ~/Desktop/ws_moveit/src/my_robot_moveit_config/config/robot.srdf | grep "state name"
+cat ~/Desktop/ws_moveit/src/moveit_bridge/config/dexia.srdf | grep "state name"
 
 # Exemple SRDF attendu :
 # <group name="arm"> ... </group>
@@ -84,7 +96,7 @@ arm_home_pose:      "TON_HOME"              # ex: "ready", "zero"
 gripper_open_pose:  "TON_OPEN"             # ex: "gripper_open"
 gripper_close_pose: "TON_CLOSED"           # ex: "gripper_close"
 base_frame:         "TON_BASE_FRAME"       # ex: "world", "base"
-eef_link:           "TON_EEF_FRAME"        # ex: "link_6", "flange"
+eef_link:           "TON_EEF_FRAME"        # ex: "grasp_frame", "tool0"
 ```
 
 ### Étape 3 : Adapter les positions
@@ -250,3 +262,4 @@ ros2 service call /pick_place_node/trigger std_srvs/srv/Trigger
 6. **Utiliser TRAC-IK** plutôt que KDL pour les bras à 6+ DoF
 7. **Vérifier les limites articulaires** dans joint_limits.yaml
 # dexia_complet
+# dexia_comp

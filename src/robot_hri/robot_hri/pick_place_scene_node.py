@@ -66,7 +66,7 @@ class PickPlaceSceneNode(Node):
         # Attach parameters
         self.declare_parameter('attach_link', 'grasp_frame')
         self.declare_parameter('touch_links', [
-            'gripper_left', 'gripper_right', 'link_6',
+            'gripper_left', 'gripper_right', 'grasp_frame',
         ])
         self.declare_parameter('attach_distance_m', 0.08)     # max distance to attach
 

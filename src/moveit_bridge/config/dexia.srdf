@@ -3,16 +3,16 @@
   <virtual_joint name="world_joint" type="fixed" parent_frame="world" child_link="base_link"/>
 
   <group name="dexia_arm">
-    <joint name="joint_1"/>
-    <joint name="joint_2"/>
-    <joint name="joint_3"/>
-    <joint name="joint_4"/>
-    <joint name="joint_5"/>
-    <joint name="joint_6"/>
+    <chain base_link="base_link" tip_link="grasp_frame"/>
+  </group>
+
+  <group name="finger_right">
+    <joint name="joint_7_right"/>
   </group>
 
   <group name="dexia_gripper">
     <joint name="joint_7_left"/>
+    <joint name="joint_7_right"/>
   </group>
 
   <group_state name="home" group="dexia_arm">
@@ -22,6 +22,7 @@
     <joint name="joint_4" value="0.0"/>
     <joint name="joint_5" value="0.0"/>
     <joint name="joint_6" value="0.0"/>
+    <joint name="joint_7_left" value="0.02"/>
   </group_state>
 
   <!-- Alias for pick-place node default `ready_named_target` -->
@@ -32,17 +33,20 @@
     <joint name="joint_4" value="0.0"/>
     <joint name="joint_5" value="0.0"/>
     <joint name="joint_6" value="0.0"/>
+    <joint name="joint_7_left" value="0.02"/>
   </group_state>
 
   <group_state name="open" group="dexia_gripper">
     <joint name="joint_7_left" value="0.02"/>
+    <joint name="joint_7_right" value="0.02"/>
   </group_state>
 
   <group_state name="close" group="dexia_gripper">
     <joint name="joint_7_left" value="0.0"/>
+    <joint name="joint_7_right" value="0.0"/>
   </group_state>
 
-  <end_effector name="gripper" parent_link="link_6" group="dexia_gripper"/>
+  <end_effector name="gripper" parent_link="grasp_frame" group="dexia_gripper" parent_group="dexia_arm"/>
 
   <disable_collisions link1="base_link" link2="link_1" reason="Adjacent"/>
   <disable_collisions link1="link_1" link2="link_2" reason="Adjacent"/>
@@ -52,5 +56,6 @@
   <disable_collisions link1="link_5" link2="link_6" reason="Adjacent"/>
   <disable_collisions link1="link_6" link2="gripper_left" reason="Adjacent"/>
   <disable_collisions link1="link_6" link2="gripper_right" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left" link2="grasp_frame" reason="Adjacent"/>
   <disable_collisions link1="gripper_left" link2="gripper_right" reason="Never"/>
 </robot>

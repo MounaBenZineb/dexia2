@@ -1,136 +1,74 @@
------------"Pour tester Handtracker with object ":
+# Tests finaux
 
+## Hand tracking (téléop main + MoveIt / RViz)
+
+```bash
 cd ~/Desktop/ws_moveit
-./run_arm_hand_teleop.sh
-
---------------
-
-
--------------"Pour n'apparait pas lobjet juste appliquer cette commande" :
-
-cd ~/Desktop/ws_moveit
-ros2 launch robot_hri arm_hand_teleop.launch.py enable_pick_place:=false
-
--------------------------
-
-
-
-
-
-
----------------pour pick and place 
-
-cd ~/Desktop/ws_moveit
-source /opt/ros/humble/setup.bash
-colcon build --packages-select robot_hri mtc_tutorial
 source install/setup.bash
+bash features/hand-tracking/run.sh
+```
 
+Optionnel — index de webcam (ex. `1` à la place de `0`) :
 
-terminale 1: 
+```bash
+bash features/hand-tracking/run.sh 1
+```
+
+## Pick and place (MTC + MoveIt, démo intégrée)
+
+Une seule fenêtre : lancement complet (MoveIt, RViz, nœud MTC). Après quelques secondes, la tâche part en **mode auto** (`command:=run` par défaut).
+
+```bash
 cd ~/Desktop/ws_moveit
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-ros2 launch moveit_resources_panda_moveit_config demo.launch.py
+bash features/pick-and-place/run.sh
+```
 
+Si des processus ROS bloquent encore, utilise le script qui nettoie puis lance la même démo :
 
------------terminale 2: 
-
+```bash
 cd ~/Desktop/ws_moveit
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-ros2 launch mtc_tutorial pick_place_demo.launch.py
+bash scripts/ros/launch_pick_place.sh
+```
 
+**Mode manuel (écoute + déclenchement)** — terminal 1 :
 
------------terminale 3: 
-
-cd ~/Desktop/ws_moveit
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-ros2 topic pub /trigger_pick_place std_msgs/msg/String "{data: 'box_blue_1|blue|right'}" -1
-
-
----------------------- test auto pick 
-
+```bash
 cd ~/Desktop/ws_moveit
 source install/setup.bash
-ros2 launch dexia_pick_and_place mtc_demo.launch.py
+ros2 launch mtc_tutorial pick_place_demo.launch.py command:=listen use_planning_scene_tables:=true
+```
 
+Terminal 2 — déclencher un pick & place pour **un objet** (donnée = id seul, sans `|`) :
 
-
-
-
-
-b-------------------uild project 
-
-Pour compiler ou "build" l'intégralité de votre espace de travail proprement, voici la ligne de commande exacte. Vous devez l'exécuter dans un terminal :
-
-bash
+```bash
 cd ~/Desktop/ws_moveit
-colcon build
-Pour gagner du temps quand vous modifiez un seul package (comme nous l'avons fait pour dexia_pick_and_place), vous pouvez dire à colcon de ne compiler que celui concerné :
-
-bash
-cd ~/Desktop/ws_moveit
-colcon build --packages-select dexia_pick_and_place
-N'oubliez pas, après chaque build, de recharger votre terminal pour qu'il prenne en compte les nouveaux fichiers avec cette commande avant de lancer votre test :
-
-bash
 source install/setup.bash
+ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'box_blue_1'}"
+```
 
+### Tester chaque objet du catalogue
 
+Avec la même démo en **`command:=listen`** (terminal 1 ci-dessus), exécuter une commande par objet :
 
--------------pick and place selon formes/colors
+| Objet (id)           | Commande |
+|----------------------|----------|
+| Cube bleu            | `ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'box_blue_1'}"` |
+| Cube jaune           | `ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'box_yellow_2'}"` |
+| Cylindre jaune       | `ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'cylinder_yellow_3'}"` |
+| Cercle bleu (plat)   | `ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'circle_blue_4'}"` |
+| Cylindre vert        | `ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'cylinder_green_5'}"` |
+| Triangle rouge      | `ros2 topic pub --once /trigger_pick_place std_msgs/msg/String "{data: 'triangle_red_6'}"` |
 
-CCommandes de test (copier/coller):
+Raccourci depuis la racine du workspace :
 
-# 1) Build + env
-cd ~/Desktop/ws_moveit
-colcon build --packages-select mtc_tutorial
-source /opt/ros/humble/setup.bash
-source ~/Desktop/ws_moveit/install/setup.bash
-export ROS_DOMAIN_ID=77
-
-# 2) Lancer (IMPORTANT: ajouter spawn_all_slots:=true pour voir tous les objets)
-# Terminal 1 - Lancement
-cd ~/Desktop/ws_moveit
-source /opt/ros/humble/setup.bash
+```bash
 source install/setup.bash
-export ROS_DOMAIN_ID=77
+bash scripts/ros/commander.sh box_blue_1
+bash scripts/ros/commander.sh cylinder_green_5
+```
 
-ros2 launch mtc_tutorial pick_place_demo.launch.py \
-  use_fake_hardware:=true \
-  use_rviz:=true \
-  command:=listen \
-  use_planning_scene_tables:=true \
-  object_z:=0.1275 \
-  place_z:=0.1275
-
-# Version finale (tables mesh bois)
-ros2 launch mtc_tutorial pick_place_demo.launch.py \
-  use_rviz:=true \
-  command:=listen \
-  use_rviz_target_pose:=false \
-  use_planning_scene_tables:=true \
-  object_z:=0.1275 \
-  place_z:=0.1275 \
-  eef_link:=grasp_frame \
-  attach_link:=grasp_frame
-
-Dans un 2e terminal:
-
-source /opt/ros/humble/setup.bash
-scd ~/Desktop/ws_moveit
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-export ROS_DOMAIN_ID=77
-
-# Voici la commande ultra simple :
-./commander.sh box_blue_1
-./commander.sh cylinder_yellow_3
-./commander.sh circle_blue_4
-./commander.sh cylinder_green_5
-./commander.sh triangle_red_6
-
-
-
-# Résultat: Tous les 4 objets sont pick & place avec succès (vérifié dans les logs)
+Si le paquet a changé : `colcon build --packages-select mtc_tutorial` puis `source install/setup.bash`.

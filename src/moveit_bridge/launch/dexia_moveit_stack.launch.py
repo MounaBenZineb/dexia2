@@ -7,7 +7,11 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import (
+    AndSubstitution,
+    EqualsSubstitution,
+    LaunchConfiguration,
+)
 from launch_ros.actions import Node
 
 
@@ -81,14 +85,9 @@ def generate_launch_description() -> LaunchDescription:
         output="screen",
         parameters=[robot_description],
         condition=IfCondition(
-            PythonExpression(
-                [
-                    "'",
-                    hand_teleop_sim,
-                    "'.lower() != 'true' and '",
-                    use_joint_state_gui,
-                    "'.lower() == 'true'",
-                ]
+            AndSubstitution(
+                EqualsSubstitution(hand_teleop_sim, "false"),
+                EqualsSubstitution(use_joint_state_gui, "true"),
             )
         ),
     )
@@ -100,14 +99,9 @@ def generate_launch_description() -> LaunchDescription:
         name="dexia_command_joint_states",
         output="screen",
         condition=IfCondition(
-            PythonExpression(
-                [
-                    "'",
-                    hand_teleop_sim,
-                    "'.lower() != 'true' and '",
-                    use_joint_state_gui,
-                    "'.lower() != 'true'",
-                ]
+            AndSubstitution(
+                EqualsSubstitution(hand_teleop_sim, "false"),
+                EqualsSubstitution(use_joint_state_gui, "false"),
             )
         ),
     )
@@ -159,8 +153,9 @@ def generate_launch_description() -> LaunchDescription:
             ),
             DeclareLaunchArgument(
                 "use_joint_state_gui",
-                default_value="true",
-                description="If false with hand_teleop_sim=false: dexia_command_joint_states publishes /joint_states from /dexia/command/joints.",
+                default_value="false",
+                description="If false (default): /joint_states vient de dexia_command_joint_states (/dexia/command/joints). "
+                "Mettre true pour les sliders joint_state_publisher_gui (sans bridge commande → joint_states).",
             ),
             static_tf_node,
             robot_state_publisher,

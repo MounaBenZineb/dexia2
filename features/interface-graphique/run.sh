@@ -2,6 +2,14 @@
 # Lance l'interface graphique DeXia (PySide6).
 set -e
 WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Secrets locaux (ne pas versionner) : DEXIA_MONGODB_URI, DEXIA_INITIAL_ADMIN_*, etc.
+_ENV_LOCAL="$WS/applications/interface-graphique/interface_dexia/.env.local"
+if [ -f "$_ENV_LOCAL" ]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "$_ENV_LOCAL"
+  set +a
+fi
 cd "$WS/applications/interface-graphique/interface_dexia"
 # shellcheck source=/dev/null
 if [ -f /opt/ros/humble/setup.bash ]; then

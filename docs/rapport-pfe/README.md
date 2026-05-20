@@ -4,10 +4,11 @@ Ce dossier regroupe des **fiches détaillées** (contexte, objectifs, architectu
 
 | Fichier | Fonctionnalité |
 |---------|----------------|
-| [interface-graphique.md](interface-graphique.md) | Application bureau PySide6 (commande, blocs, 3D, ROS) |
+| [**Interface DeXia — README principal (installation, ROS, voix)**](../../applications/interface-graphique/interface_dexia/README.md) | Guide long côté application : prérequis, lancement, `moveit_bridge`, agent vocal |
+| [interface-graphique.md](interface-graphique.md) | Application bureau PySide6 (commande, blocs, 3D, ROS) — fiche courte |
 | [pick-and-place.md](pick-and-place.md) | Saisie et dépôt d’objets (MoveIt Task Constructor) |
+| [voice-agent.md](voice-agent.md) | Agent vocal Gemini Live (modes chat/robot, commandes de lancement, verification ROS) |
 | [hand-tracking.md](hand-tracking.md) | Téléopération par suivi de la main |
-| [gemini-voice.md](gemini-voice.md) | Commande vocale et agent conversationnel (Gemini) |
 | [manette-gamepad.md](manette-gamepad.md) | Commande par manette ESP32 / pont série |
 
 **Carte rapide du dépôt** : voir aussi [`../../features/README.md`](../../features/README.md).

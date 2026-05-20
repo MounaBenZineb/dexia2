@@ -32,8 +32,8 @@ class MoveItBridgeNode(Node):
         self.declare_parameter("gripper_action_name", "/gripper_controller/gripper_cmd")
         self.declare_parameter("command_duration_sec", 0.25)
         self.declare_parameter("min_command_period_sec", 0.06)
-        self.declare_parameter("gripper_open_position", 0.02)
-        self.declare_parameter("gripper_close_position", 0.0)
+        self.declare_parameter("gripper_open_position", 0.0)
+        self.declare_parameter("gripper_close_position", 0.02)
         self.declare_parameter("gripper_max_effort", 10.0)
 
         self._arm_joint_names = [str(x) for x in self.get_parameter("arm_joint_names").value]

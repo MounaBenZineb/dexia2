@@ -7,7 +7,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition, UnlessCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -40,6 +40,7 @@ def generate_launch_description() -> LaunchDescription:
     dry_run = LaunchConfiguration("dry_run")
     use_gui = LaunchConfiguration("use_gui")
     use_rviz = LaunchConfiguration("use_rviz")
+    headless = LaunchConfiguration("headless")
     run_detector = LaunchConfiguration("run_detector")
     run_pick_place = LaunchConfiguration("run_pick_place")
     serial_port = LaunchConfiguration("serial_port")
@@ -47,6 +48,7 @@ def generate_launch_description() -> LaunchDescription:
     default_speed = LaunchConfiguration("default_speed")
     deadband_deg = LaunchConfiguration("deadband_deg")
     auto_mode = LaunchConfiguration("auto_mode")
+    startup_arm_home_90 = LaunchConfiguration("startup_arm_home_90")
     calib_yaml = os.path.join(bridge_share, "config", "dexia_calibration.yaml")
 
     # Pre-build both controller dicts for static launch (LaunchService resolves substitutions)
@@ -132,7 +134,17 @@ def generate_launch_description() -> LaunchDescription:
             kinematics_config,
             ompl_config,
         ],
-        condition=IfCondition(use_rviz),
+        condition=IfCondition(
+            PythonExpression(
+                [
+                    "'",
+                    use_rviz,
+                    "' == 'true' and '",
+                    headless,
+                    "' != 'true'",
+                ]
+            )
+        ),
     )
 
     traj_bridge = Node(
@@ -158,6 +170,7 @@ def generate_launch_description() -> LaunchDescription:
             {"default_speed": default_speed},
             {"deadband_deg": deadband_deg},
             {"auto_mode": auto_mode},
+            {"startup_arm_home_90": startup_arm_home_90},
         ],
         condition=UnlessCondition(use_fake),
     )
@@ -204,14 +217,25 @@ def generate_launch_description() -> LaunchDescription:
                 default_value="false",
                 description="If true, force no RViz and no joint_state_publisher_gui.",
             ),
-            DeclareLaunchArgument("run_detector", default_value="true"),
-            DeclareLaunchArgument("run_pick_place", default_value="true"),
+            # Détecteur caméra : exécutable optionnel (paquet robot_hri) — désactivé par défaut.
+            DeclareLaunchArgument("run_detector", default_value="false"),
+            # pick_place direct : désactivé si binaire absent dans votre build.
+            DeclareLaunchArgument("run_pick_place", default_value="false"),
             DeclareLaunchArgument("camera_index", default_value="2"),
-            DeclareLaunchArgument("serial_port", default_value="/dev/ttyACM0"),
+            DeclareLaunchArgument(
+                "serial_port",
+                default_value="/dev/ttyACM2",
+                description="Port série Arduino (ex. /dev/ttyACM0 … ACM3).",
+            ),
             DeclareLaunchArgument("baudrate", default_value="9600"),
-            DeclareLaunchArgument("default_speed", default_value="35"),
+            DeclareLaunchArgument("default_speed", default_value="28"),
             DeclareLaunchArgument("deadband_deg", default_value="0.5"),
             DeclareLaunchArgument("auto_mode", default_value="true"),
+            DeclareLaunchArgument(
+                "startup_arm_home_90",
+                default_value="true",
+                description="Si false, ne renvoie pas tous les servos a 90° au boot (evite tremblement).",
+            ),
             static_tf_node,
             robot_state_publisher,
             joint_gui,

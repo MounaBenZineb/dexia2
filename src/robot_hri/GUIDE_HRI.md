@@ -1,62 +1,46 @@
-# 🚀 Guide du système d'Interaction Humain-Robot (HRI)
+# Guide du système d'interaction humain-robot (HRI)
 
-Le projet est maintenant configuré avec :
-1.  🗣️ **Speech Engine (pyttsx3)** : Syntèse vocale de haute qualité.
-2.  📟 **Status Monitor** : Traduit les événements ROS en paroles naturelles.
-3.  ⚙️ **MTC (MoveIt Task Constructor)** : Modifié pour avertir à chaque étape importante (Prise, Dépose, etc.).
-4.  🤖 **Gemini AI Readiness** : Architecture prête pour l'IA Google Gemini Robotics-ER.
+Le paquet `robot_hri` fournit notamment le **suivi de statut** (`status_monitor`), la **téléopération main** et les nœuds de **scène**.
 
-## 🏁 Démarrage rapide
+## Démarrage rapide
 
-### 1. Sourcing de l'environnement
-Assurez-vous d'avoir sourcé ROS Humble et votre workspace :
+### 1. Sourcing
+
 ```bash
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 ```
 
-### 2. Lancer le robot (MoveIt Panda)
-Dans un premier terminal :
+### 2. Robot (MoveIt Panda)
+
 ```bash
-ros2 launch moveit_resources_panda_moveit_config demo.launch.py 
+ros2 launch moveit_resources_panda_moveit_config demo.launch.py
 ```
 
-### 3. Lancer le système HRI (Parole & Monitoring)
-Dans un deuxième terminal :
+### 3. HRI (monitoring des statuts)
+
 ```bash
 ros2 launch robot_hri robot_hri.launch.py
 ```
 
-### 4. Lancer la tâche de Pick & Place (via Launch)
-Dans un troisième terminal :
+Les messages reçus sur le topic `robot_status` sont journalisés par `status_monitor`.
+
+### 4. Pick & place MTC
+
 ```bash
 ros2 launch mtc_tutorial pick_place_demo.launch.py
 ```
-*Le nœud s'initialisera et attendra l'ordre de Gemini.*
 
-### 5. Envoyer la commande textuelle (Le déclencheur)
-Dans un quatrième terminal :
+### 5. Déclencher une tâche (exemple)
+
+Publication d'un identifiant d'objet valide pour le nœud pick & place (voir les logs du nœud pour le catalogue exact) :
+
 ```bash
-ros2 topic pub /hri_command std_msgs/msg/String "{data: 'Gemini, range cet objet s'il te plait'}" -1
+ros2 topic pub /trigger_pick_place std_msgs/msg/String "{data: 'box_blue_1'}" -1
 ```
 
-## 🎙️ Ce que le robot dira :
+## Structure utile
 
-- **Initialisation :** *"Initialisation du robot en cours"*
-- **Détection :** *"Objet détecté avec succès"*
-- **Prise :** *"Prise de l'objet en cours"*
-- **Dépose :** *"Dépose de l'objet en cours"*
-- **Réussite :** *"Mission accomplie, tâche terminée"*
-
-## 📂 Structure du dossier `robot_hri`
-
-- `/robot_hri` : Nœuds Python (Speech, Gemini Manager).
-- `/launch` : Fichier de démarrage complet.
-- `/web_dashboard` : Dashboard moderne (Nécessite `rosbridge_suite`).
-
----
-
-> [!TIP]
-> Pour utiliser le **Dashboard Web**, installez `rosbridge_suite` :
-> `sudo apt update && sudo apt install ros-humble-rosbridge-suite`
-> Puis ouvrez `index.html` dans un navigateur.
+- `robot_hri/` : nœuds Python (main, scène, statut).
+- `launch/` : `robot_hri.launch.py`.
+- `web_dashboard/` : supervision via rosbridge (statuts).

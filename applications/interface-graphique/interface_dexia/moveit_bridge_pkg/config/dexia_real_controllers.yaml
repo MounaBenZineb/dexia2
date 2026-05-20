@@ -1,0 +1,28 @@
+# Real hardware: FollowJointTrajectory action servers provided by dexia_trajectory_bridge_node.
+# See launch/dexia_real_pickplace.launch.py
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+moveit_manage_controllers: true
+
+moveit_simple_controller_manager:
+  controller_names:
+    - dexia_arm_controller
+    - dexia_gripper_controller
+
+  dexia_arm_controller:
+    type: FollowJointTrajectory
+    action_ns: dexia_arm_controller
+    default: true
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+
+  dexia_gripper_controller:
+    type: FollowJointTrajectory
+    action_ns: dexia_gripper_controller
+    default: true
+    joints:
+      - joint_7_left

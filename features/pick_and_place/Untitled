@@ -1,0 +1,5 @@
+cd /home/mouna/Desktop/pick_and_place
+source /opt/ros/humble/setup.bash
+colcon build --packages-select pick_and_place
+source install/setup.bash
+ros2 launch pick_and_place vision.launch.py

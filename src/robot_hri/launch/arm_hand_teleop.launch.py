@@ -36,6 +36,10 @@ def generate_launch_description():
     invert_y = LaunchConfiguration("invert_y")
     lpf_alpha = LaunchConfiguration("lpf_alpha")
     auto_start = LaunchConfiguration("auto_start")
+    use_real_robot = LaunchConfiguration("use_real_robot")
+    dry_run = LaunchConfiguration("dry_run")
+    serial_port = LaunchConfiguration("serial_port")
+    baudrate = LaunchConfiguration("baudrate")
 
     # ── 1. MoveIt stack (robot + controllers + RViz) ────────────────
     # dexia_moveit_stack ne déclare que hand_teleop_sim ; ne pas lui passer d'autres clés (erreurs / comportements imprévisibles).
@@ -65,6 +69,11 @@ def generate_launch_description():
                 "show_window": show_window,
                 "color_topic": color_topic,
                 "depth_topic": depth_topic,
+                "depth_proxy_mm_offset": 350.0,
+                "depth_proxy_mm_per_unit": 2000.0,
+                "waypoint_smooth_alpha": 0.12,
+                "waypoint_tilt_smooth_alpha": 0.10,
+                "min_tracking_confidence": 0.65,
             }
         ],
         output="screen",
@@ -88,13 +97,40 @@ def generate_launch_description():
                 "neutral_joint_angles": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
                 "joint_command_topic": "/dexia/command/joints",
                 "gripper_command_topic": "/dexia/command/gripper",
-                "lpf_alpha": lpf_alpha,
+                "lpf_alpha": 0.18,
+                "adaptive_smoothing": True,
+                "adaptive_alpha_min": 0.18,
+                "adaptive_alpha_max": 0.30,
+                "hold_stable_threshold_rad": 0.02,
+                "hold_stable_frames": 5,
+                "hold_alpha": 0.02,
+                "max_joint_step_rad": 0.0,
                 "publish_rate_hz": 25.0,
-                "deadzone_ratio": 0.05,
+                "deadzone_ratio": 0.10,
+                "tilt_deadzone_ratio": 0.10,
+                "joint4_deadzone_ratio": 0.05,
+                "joint4_center_radius_px": 15.0,
                 "invert_x": invert_x,
                 "invert_y": invert_y,
                 "auto_start": auto_start,
                 "shutdown_on_thumb_down": True,
+                "joint1_gain": 1.15,
+                "joint2_gain": 1.15,
+                "joint4_gain": 1.0,
+                "depth_half_range_mm": 50.0,
+                "depth_valid_min_mm": 1.0,
+                "invert_depth": True,
+                "joint3_recede_gain": 1.45,
+                "depth_deadzone_ratio": 0.06,
+                "diag_deadzone_ratio": 0.04,
+                "diag_min_radius_ratio": 0.05,
+                "joint5_source": "pitch",
+                "joint5_gain": 1.2,
+                "pitch_half_range_rad": 0.75,
+                "invert_pitch": False,
+                "joint6_source": "roll",
+                "joint6_gain": 1.2,
+                "roll_half_range_rad": 0.85,
             }
         ],
         output="screen",
@@ -144,10 +180,65 @@ def generate_launch_description():
         output="screen",
     )
 
+    # ── 6. Arduino bridge (bras réel) ─────────────────────────────────
+    # Lit /joint_states (publié par dexia_command_joint_states) → série bras.ino @ 9600.
+    calib_yaml = os.path.join(
+        get_package_share_directory("moveit_bridge"),
+        "config",
+        "dexia_calibration.yaml",
+    )
+    arduino_bridge_node = Node(
+        package="moveit_bridge",
+        executable="arduino_bridge_node",
+        name="arduino_bridge",
+        condition=IfCondition(use_real_robot),
+        parameters=[
+            calib_yaml,
+            {
+                "serial_port": serial_port,
+                "baudrate": baudrate,
+                "command_source": "joint_states",
+                "dry_run": dry_run,
+                # MODE 0 = chaque ligne série met à jour la cible (téléop continu @ 9600).
+                "auto_mode": False,
+                "read_serial": False,
+                "default_speed": 45,
+                "deadband_deg": 3.0,
+                "max_servo_step_deg": 3.0,
+                "send_period_sec": 0.25,
+                "forward_serial_pause_sec": 0.012,
+                "startup_arm_home_90": False,
+                "joint_2_mirror_servo_index": -1,
+                "joint_3_mirror_servo_index": 4,
+                "joint_3_mirror_invert": False,
+                "joint_3_mirror_deg_offset": 0.0,
+                "gripper_open_deg": 10.0,
+                "gripper_close_deg": 170.0,
+            },
+        ],
+        output="screen",
+    )
+
     return LaunchDescription(
         [
             # Arguments
             DeclareLaunchArgument("use_rviz", default_value="true"),
+            DeclareLaunchArgument(
+                "use_real_robot",
+                default_value="true",
+                description="Lancer arduino_bridge_node (bras réel via /dev/ttyACM*).",
+            ),
+            DeclareLaunchArgument(
+                "dry_run",
+                default_value="false",
+                description="Log les commandes série sans ouvrir le port.",
+            ),
+            DeclareLaunchArgument("serial_port", default_value="/dev/ttyACM0"),
+            DeclareLaunchArgument(
+                "baudrate",
+                default_value="9600",
+                description="Doit correspondre à Serial.begin() dans hardware/arduino/bras.ino.",
+            ),
             DeclareLaunchArgument("spawn_gripper", default_value="true"),
             DeclareLaunchArgument("use_ros_camera", default_value="false"),
             DeclareLaunchArgument("camera_index", default_value="0"),
@@ -197,5 +288,6 @@ def generate_launch_description():
             pick_place_node,
             hand_teleop_node,
             direct_joint_node,
+            arduino_bridge_node,
         ]
     )

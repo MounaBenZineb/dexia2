@@ -19,7 +19,7 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("run_pick_place", default_value="true"),
             DeclareLaunchArgument("dry_run", default_value="false"),
             DeclareLaunchArgument("serial_port", default_value="/dev/ttyACM0"),
-            DeclareLaunchArgument("baudrate", default_value="9600"),
+            DeclareLaunchArgument("baudrate", default_value="115200"),
             DeclareLaunchArgument("default_speed", default_value="35"),
             DeclareLaunchArgument("deadband_deg", default_value="0.5"),
             DeclareLaunchArgument("auto_mode", default_value="true"),

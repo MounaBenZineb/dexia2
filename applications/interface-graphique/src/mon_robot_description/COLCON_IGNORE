@@ -1,0 +1,2 @@
+Duplicate of src/mon_robot_description; colcon refuses two packages with the same name.
+Use the workspace package under src/ for builds and installs.

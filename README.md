@@ -1,3 +1,5 @@
+# dexia2
+
 # ╔══════════════════════════════════════════════════════════════════════════╗
 # ║  GUIDE COMPLET — PICK & PLACE ANTIGRAVITY AI                           ║
 # ║  MoveIt2 + MTC  |  ros2 launch mtc_tutorial pick_place_demo.launch.py  ║
@@ -9,7 +11,7 @@ Invite et chemins utilisés dans ce dépôt : **`mouna@mouna:~/Desktop/ws_moveit
 
 ## Carte du dépôt (fonctionnalités)
 
-Les fonctionnalités (**interface graphique**, **pick & place**, **hand tracking**, **voix Gemini**, **manette**) sont décrites et lancées depuis le dossier **`features/`** (README + scripts `run.sh`). Le code ROS reste dans **`src/`** pour **colcon**.
+Les fonctionnalités (**interface graphique**, **pick & place**, **hand tracking**, **manette**) sont décrites et lancées depuis le dossier **`features/`** (README + scripts `run.sh`). Le code ROS reste dans **`src/`** pour **colcon**.
 
 Voir : [features/README.md](features/README.md).
 

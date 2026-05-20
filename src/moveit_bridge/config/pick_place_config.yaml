@@ -1,0 +1,77 @@
+# Pick-and-place eye-in-hand (camera on gripper) — calibration & motion defaults.
+# Tune table_height_m, camera offsets and FOV after first tests on the real arm.
+
+pick_place_orchestrator:
+  ros__parameters:
+    planning_frame: "world"
+    arm_group_name: "dexia_arm"
+    ee_link: "grasp_frame"
+    move_group_action: "/move_action"
+    detected_objects_topic: "/detected_objects"
+    vision_status_topic: "/vision/status"
+    vision_trigger_service: "/trigger_detection"
+    gripper_command_topic: "/dexia/command/gripper"
+    joint_states_topic: "/joint_states"
+    fk_service: "/compute_fk"
+
+    # Scan: seul joint_5 bouge (+60° URDF). Les autres restent en position initiale (0 rad).
+    scan_pose_joints: [0.0, 0.0, 0.0, 0.0, 1.0471975511965976, 0.0]
+    scan_only_joint_5: true
+    scan_use_direct_only: true
+    scan_direct_settle_sec: 3.0
+    home_joints: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # Table plane height in planning_frame (world ≈ base_link).
+    table_height_m: 0.05
+    # Extra offset applied to projected pick point (m).
+    pick_target_offset_xyz: [0.0, 0.0, 0.0]
+
+    # USB webcam FOV (approximate if unknown).
+    camera_fov_h_deg: 60.0
+    camera_fov_v_deg: 45.0
+    # camera_link origin relative to grasp_frame [x, y, z, roll, pitch, yaw] (m, rad).
+    camera_offset_xyz: [0.0, 0.0, 0.03]
+    camera_offset_rpy: [0.0, 1.5707963267948966, 0.0]
+
+    pre_grasp_height_m: 0.10
+    grasp_depth_m: 0.02
+    lift_height_m: 0.12
+    # Default grasp orientation for pick (roll, pitch, yaw) in planning_frame.
+    grasp_orientation_rpy: [3.141592653589793, 0.0, 0.0]
+
+    moveit_vel_scale: 0.25
+    moveit_acc_scale: 0.25
+    moveit_planning_time: 8.0
+    moveit_planning_attempts: 5
+    moveit_pos_tolerance_m: 0.02
+    moveit_use_orientation_constraint: true
+
+    detection_timeout_sec: 90.0
+    move_group_server_wait_sec: 30.0
+    scan_pose_timeout_sec: 60.0
+
+    # Si MoveIt echoue (souvent sur le bras reel), repli materiel :
+    use_trajectory_fallback: true
+    use_direct_joint_fallback: true
+    arm_trajectory_action: "dexia_arm_controller/follow_joint_trajectory"
+    joint_command_topic: "/joint_command"
+    joint_motion_duration_sec: 4.0
+    direct_motion_settle_sec: 5.0
+
+    # Commande ROS pour choisir l'objet (au lieu du terminal bloqué).
+    pick_command_topic: "/pick_place/command"
+    pick_status_topic: "/pick_place/status"
+    use_terminal_input: false
+    command_wait_timeout_sec: 0.0
+    ik_service: "/compute_ik"
+    object_match_retry_sec: 20.0
+
+    # Zones de depose fixes (planning_frame / world, metres). Reachable Dexia (~0.22m).
+    place_zone_right: [0.14, -0.10, 0.05]
+    place_zone_left: [0.14, 0.10, 0.05]
+    place_zone_front: [0.20, 0.0, 0.05]
+    place_zone_center: [0.15, 0.0, 0.05]
+    place_zone_back: [0.10, 0.0, 0.05]
+    place_pre_height_m: 0.10
+    place_drop_height_m: 0.02
+    default_place_zone: "right"

@@ -1,19 +1,3 @@
-/*
-  Bras : pince + 6 articulations (comme ton schéma avec les 7 flèches).
-
-  Sur l’appli (de la pince vers le bas) : axe1=pince, axe2=poignet, … axe7=rotation base.
-  Dans le paquet série : v[6]=pince, v[0]..v[5]=6 moteurs du bras (ordre MANETTE :
-  base → épaule avec J1, milieu avec J2, avant-poignet avec fins de course).
-
-  Si les bons joysticks ne bougent pas le bon segment : règle ARM_SERVOS_WIRED_TIP_TO_BASE
-  ci-dessous (souvent les nappes servo sont branchées poignet→base sur le PCA9685).
-
-  Seulement 2 articulations bougent encore : en général le 2e joystick n’est pas sur GPIO
-  32/33 (ESP32) — pas un simple réglage Arduino.
-
-  Si TEST fait bouger un axe mais pas la manette : liaison série / paquet.
-  Si TEST ne bouge pas l’axe : servo, fil, ou mauvais canal PCA9685.
-*/
 #include <Wire.h>
 #include <Adafruit_PWMServoDriver.h>
 
@@ -26,8 +10,13 @@ const int MIN_SPEED_VALUE = 0;
 const int MAX_SPEED_VALUE = 100;
 const int NO_SMOOTH_THRESHOLD = 50;
 
+// {0=Gripper, 1=Wrist1, 2=Wrist2, 3=UpperArm, 4=LowerArm, 5=Forearm, 6=Base}
 const int servoChannels[TOTAL_SERVOS] = {0, 1, 2, 3, 4, 5, 7};
 const int OPPOSITE_SERVO_CHANNEL = 6;
+
+// Packet a1..a6 -> servo index.
+// joint1(base)=index6, joint2=index1, joint3=index2, joint4=index3, joint5=index4, joint6=index5.
+const int PACKET_AXIS_TO_SERVO[6] = {6, 1, 2, 3, 4, 5};
 
 const int SERVO_MIN_PULSE = 500;
 const int SERVO_MAX_PULSE = 2500;
@@ -36,7 +25,7 @@ const int PULSE_FREQ = 50;
 float currentPositions[TOTAL_SERVOS];
 float targetPositions[TOTAL_SERVOS];
 int currentSpeed = 50;
-bool autoMode = false;
+bool autoMode = true;
 bool isMoving = false;
 int receivedPositions = 0;
 String inputBuffer = "";
@@ -47,6 +36,11 @@ const int MIN_DELAY = 10;
 const int MAX_DELAY = 50;
 const float THRESHOLD = 0.5;
 
+const int ADC_CENTER = 2048;
+const int ADC_DEADZONE = 430;
+const int GRIP_OPEN = 25;
+const int GRIP_CLOSE = 155;
+
 int angleToPulse(float angle) {
   int pulse = map(round(angle), 0, 180, SERVO_MIN_PULSE, SERVO_MAX_PULSE);
   return map(pulse, 0, 20000, 0, 4096);
@@ -56,9 +50,7 @@ float getSmoothFactor() {
   if (currentSpeed <= NO_SMOOTH_THRESHOLD) {
     return 1.0;
   }
-  float speedRatio =
-      (currentSpeed - NO_SMOOTH_THRESHOLD) /
-      (float)(MAX_SPEED_VALUE - NO_SMOOTH_THRESHOLD);
+  float speedRatio = (currentSpeed - NO_SMOOTH_THRESHOLD) / (float)(MAX_SPEED_VALUE - NO_SMOOTH_THRESHOLD);
   float adjustedSmoothFactor = MAX_SMOOTH_FACTOR * (1 + (1 - speedRatio));
   return adjustedSmoothFactor;
 }
@@ -80,80 +72,71 @@ static int parseSpaceInts(String command, int *out, int maxn) {
   return idx;
 }
 
-const int GRIP_OPEN  = 25;
-const int GRIP_CLOSE = 155;
+static float adcToServoAngle(int adc) {
+  adc = constrain(adc, 0, 4095);
+  return map(adc, 0, 4095, MIN_SERVO_VALUE, MAX_SERVO_VALUE);
+}
 
-// 1 = une ligne par paquet manette reçu (vérifier que 6 valeurs diffèrent)
-#define DEBUG_MANETTE_RX 0
-
-// 0 = connecteurs servo sur le PCA9685 dans le même ordre que la manette (base → pince)
-// 1 = nappe inversée (1er connecteur = près de la pince, dernier = base) — essaie si tout semble « croisé »
-#define ARM_SERVOS_WIRED_TIP_TO_BASE 0
-
-#if ARM_SERVOS_WIRED_TIP_TO_BASE
-static const uint8_t PACKET_TO_JOINT[6] = {5, 4, 3, 2, 1, 0};
-#else
-static const uint8_t PACKET_TO_JOINT[6] = {0, 1, 2, 3, 4, 5};
-#endif
-
-void applyManettePacket9(int *v) {
-  autoMode = true;
-  if (v[7] != 0) {
-    for (int i = 0; i < TOTAL_SERVOS; i++) {
-      targetPositions[i] = 90;
-    }
-    isMoving = true;
-    Serial.println("Manette RESET -> home");
-    return;
-  }
-
-  targetPositions[0] =
-      map(constrain(v[6], 0, 1), 0, 1, GRIP_OPEN, GRIP_CLOSE);
-
-  for (int k = 0; k < 6; k++) {
-    int vi = PACKET_TO_JOINT[k];
-    targetPositions[k + 1] =
-        map(constrain(v[vi], 0, 4095), 0, 4095, 0, 180);
-  }
-
-  int spd = constrain(v[8], MIN_SPEED_VALUE, MAX_SPEED_VALUE);
-  currentSpeed = spd;
-
-#if DEBUG_MANETTE_RX
-  Serial.print(F("RX a1-6 "));
+void freezeArmTargetsNow() {
   for (int i = 0; i < 6; i++) {
-    Serial.print(v[i]);
-    if (i < 5)
-      Serial.print(' ');
+    targetPositions[PACKET_AXIS_TO_SERVO[i]] = currentPositions[PACKET_AXIS_TO_SERVO[i]];
   }
-  Serial.println();
-#endif
+}
 
+void setHome90() {
+  for (int i = 0; i < TOTAL_SERVOS; i++) {
+    targetPositions[i] = 90;
+  }
+  targetPositions[0] = GRIP_OPEN;
   isMoving = true;
 }
 
-void applyManettePacket7(int *v) {
+void applyManettePacket9(int *v) {
+  // Format: a1 a2 a3 a4 a5 a6 grip reset spd
   autoMode = true;
-  if (v[5] != 0) {
-    for (int i = 0; i < TOTAL_SERVOS; i++) {
-      targetPositions[i] = 90;
-    }
-    isMoving = true;
-    Serial.println("Manette RESET -> home");
+
+  if (v[7] != 0) {
+    setHome90();
     return;
   }
 
-  targetPositions[0] = map(constrain(v[0], 0, 4095), 0, 4095, 0, 180);
-  targetPositions[1] = map(constrain(v[1], 0, 4095), 0, 4095, 0, 180);
-  targetPositions[2] = map(constrain(v[2], 0, 4095), 0, 4095, 0, 180);
-  targetPositions[3] = map(constrain(v[3], 0, 4095), 0, 4095, 0, 180);
-  targetPositions[4] =
-      map(constrain(v[4], 0, 1), 0, 1, GRIP_OPEN, GRIP_CLOSE);
+  currentSpeed = constrain(v[8], MIN_SPEED_VALUE, MAX_SPEED_VALUE);
+  targetPositions[0] = (v[6] != 0) ? GRIP_CLOSE : GRIP_OPEN;
 
-  int spd = constrain(v[6], MIN_SPEED_VALUE, MAX_SPEED_VALUE);
-  currentSpeed = spd;
+  int raw[6];
+  int d[6];
+  for (int i = 0; i < 6; i++) {
+    raw[i] = constrain(v[i], 0, 4095);
+    d[i] = abs(raw[i] - ADC_CENTER);
+  }
 
-  isMoving = true;
+  // Un seul axe actif par paquet: on prend la plus grande deviation.
+  // Cela evite les perturbations (un axe qui "vole" un autre).
+  int bestAxis = -1;
+  int bestDelta = 0;
+  int bestRaw = ADC_CENTER;
+  for (int i = 0; i < 6; i++) {
+    if (d[i] > ADC_DEADZONE && d[i] > bestDelta) {
+      bestDelta = d[i];
+      bestAxis = i;
+      bestRaw = raw[i];
+    }
+  }
+
+  // Par defaut on fige tout.
+  freezeArmTargetsNow();
+
+  bool anyAxisActive = (bestAxis >= 0 && bestDelta > ADC_DEADZONE);
+  if (anyAxisActive) {
+    int servoIndex = PACKET_AXIS_TO_SERVO[bestAxis];
+    targetPositions[servoIndex] = adcToServoAngle(bestRaw);
+  }
+
+  if (anyAxisActive || abs(targetPositions[0] - currentPositions[0]) > THRESHOLD) {
+    isMoving = true;
+  } else {
+    isMoving = false;
+  }
 }
 
 void setup() {
@@ -169,22 +152,15 @@ void setup() {
     targetPositions[i] = 90;
     pwm.setPWM(servoChannels[i], 0, angleToPulse(90));
   }
+  currentPositions[0] = GRIP_OPEN;
+  targetPositions[0] = GRIP_OPEN;
+  pwm.setPWM(servoChannels[0], 0, angleToPulse(GRIP_OPEN));
   pwm.setPWM(OPPOSITE_SERVO_CHANNEL, 0, angleToPulse(90));
 
-  Serial.println("Bras pret (serie + manette)");
+  Serial.println("Bras pret: origine + manette packet9");
 }
 
 void loop() {
-  while (Serial.available()) {
-    char c = (char)Serial.read();
-    if (c == '\n' || c == '\r') {
-      if (inputBuffer.length() > 0)
-        inputComplete = true;
-    } else if (inputBuffer.length() < 200) {
-      inputBuffer += c;
-    }
-  }
-
   if (inputComplete) {
     processSerialCommand(inputBuffer);
     inputBuffer = "";
@@ -202,11 +178,11 @@ void loop() {
         allReached = false;
 
         if (currentSpeed <= NO_SMOOTH_THRESHOLD) {
-          float step = (diff > 0) ? min(diff, 1.0f) : max(diff, -1.0f);
+          float step = (diff > 0) ? min(diff, 1.0) : max(diff, -1.0);
           currentPositions[i] += step;
         } else {
           float step = diff * smoothFactor;
-          float maxStep = 2.0f * (currentSpeed / 100.0f);
+          float maxStep = 2.0 * (currentSpeed / 100.0);
           if (abs(step) > maxStep) {
             step = (step > 0) ? maxStep : -maxStep;
           }
@@ -238,16 +214,10 @@ void loop() {
 
 void processSerialCommand(String command) {
   command.trim();
-  if (command.length() == 0)
-    return;
+  if (command.length() == 0) return;
 
   if (command == "RESET") {
-    for (int i = 0; i < TOTAL_SERVOS; i++) {
-      targetPositions[i] = 90;
-    }
-    autoMode = true;
-    isMoving = true;
-    Serial.println("RESET ok");
+    setHome90();
     return;
   }
 
@@ -268,39 +238,10 @@ void processSerialCommand(String command) {
     return;
   }
 
-  if (command == "TEST") {
-    Serial.println(
-        F("TEST: mouvement chaque axe 1..6 (pince fixe). Eloigner obstacle."));
-    bool prevAuto = autoMode;
-    autoMode = false;
-    isMoving = false;
-    for (int j = 1; j <= 6; j++) {
-      Serial.print(F("Axe "));
-      Serial.println(j);
-      for (int step = 0; step < 3; step++) {
-        int ang = (step == 0) ? 30 : (step == 1) ? 150 : 90;
-        currentPositions[j] = ang;
-        targetPositions[j] = ang;
-        pwm.setPWM(servoChannels[j], 0, angleToPulse(ang));
-        if (j == 5) {
-          pwm.setPWM(OPPOSITE_SERVO_CHANNEL, 0, angleToPulse(180 - ang));
-        }
-        delay(700);
-      }
-    }
-    autoMode = prevAuto;
-    Serial.println(F("TEST fin."));
-    return;
-  }
-
-  int manetteVals[12];
-  int n = parseSpaceInts(command, manetteVals, 12);
+  int vals[12];
+  int n = parseSpaceInts(command, vals, 12);
   if (n == 9) {
-    applyManettePacket9(manetteVals);
-    return;
-  }
-  if (n == 7) {
-    applyManettePacket7(manetteVals);
+    applyManettePacket9(vals);
     return;
   }
 
@@ -311,7 +252,6 @@ void processSerialCommand(String command) {
 
     if (servoIndex >= 0 && servoIndex < TOTAL_SERVOS &&
         position >= MIN_SERVO_VALUE && position <= MAX_SERVO_VALUE) {
-
       targetPositions[servoIndex] = position;
 
       if (!autoMode) {
@@ -324,12 +264,22 @@ void processSerialCommand(String command) {
 
         pwm.setPWM(servoChannels[servoIndex], 0, angleToPulse(position));
       } else {
-        receivedPositions++;
-        if (receivedPositions == TOTAL_SERVOS) {
-          isMoving = true;
-          receivedPositions = 0;
-        }
+        // Fix manette/commande unique: demarrer le mouvement sans attendre 7 positions.
+        isMoving = true;
       }
+    }
+  }
+}
+
+void serialEvent() {
+  while (Serial.available()) {
+    char inChar = (char)Serial.read();
+    if (inChar == '\n' || inChar == '\r') {
+      if (inputBuffer.length() > 0) {
+        inputComplete = true;
+      }
+    } else if (inputBuffer.length() < 190) {
+      inputBuffer += inChar;
     }
   }
 }

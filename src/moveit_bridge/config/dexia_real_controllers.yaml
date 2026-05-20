@@ -10,7 +10,7 @@ moveit_simple_controller_manager:
 
   dexia_arm_controller:
     type: FollowJointTrajectory
-    action_ns: dexia_arm_controller
+    action_ns: follow_joint_trajectory
     default: true
     joints:
       - joint_1
@@ -22,7 +22,7 @@ moveit_simple_controller_manager:
 
   dexia_gripper_controller:
     type: FollowJointTrajectory
-    action_ns: dexia_gripper_controller
+    action_ns: follow_joint_trajectory
     default: true
     joints:
       - joint_7_left

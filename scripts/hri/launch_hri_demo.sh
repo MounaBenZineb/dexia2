@@ -3,7 +3,6 @@
 # Nettoyage de securite pour VirtualBox
 echo "Nettoyage des anciens processus..."
 pkill -9 -f "mtc_node"
-pkill -9 -f "gemini_node" 
 pkill -9 -f "rviz2"
 pkill -9 -f "move_group"
 sleep 2
@@ -19,7 +18,7 @@ WORKSPACE="$(_colcon_workspace_root "$SCRIPT_DIR")" || {
 source /opt/ros/humble/setup.bash
 source "$WORKSPACE/install/setup.bash"
 
-# Lancement HRI (sans micro pour economiser la RAM)
+# Lancement HRI (léger : status_monitor)
 ros2 launch robot_hri robot_hri.launch.py &
 HRI_PID=$!
 sleep 5

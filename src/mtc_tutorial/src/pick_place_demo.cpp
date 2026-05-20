@@ -54,7 +54,7 @@ struct RobotConfig {
   std::string gripper_open_pose  = "open";
   std::string gripper_close_pose = "close";
   /// Objectifs joint_7 pour MoveTo sur le groupe « arm » (évite overlapping joints avec Connect).
-  double gripper_open_joint_value  = 0.02;
+  double gripper_open_joint_value  = 0.0;
   double gripper_close_joint_value = 0.006;
   // Frames TF
   std::string base_frame         = "base_link";

@@ -9,7 +9,6 @@ Chaque dossier regroupe **la doc, les lanceurs** et (le cas échéant) le **mat�
 | [interface-graphique](interface-graphique/) | Application PySide6 (sliders, blocs, 3D, ROS optionnel) | `applications/interface-graphique/` |
 | [pick-and-place](pick-and-place/) | MoveIt Task Constructor, démos pick & place | `src/mtc_tutorial/`, `src/dexia_pick_and_place/` |
 | [hand-tracking](hand-tracking/) | Téléop main (MediaPipe), ponts vers MoveIt | `src/robot_hri/` |
-| [gemini-voice](gemini-voice/) | Voix + Gemini, déclenchement scène | `src/mtc_tutorial/scripts/voice_agent_node.py`, `src/robot_hri/` |
 | [manette-gamepad](manette-gamepad/) | Firmware ESP32 / Arduino, script pont série | `firmware/` (ex-`hardware/gamepad`) |
 
 Autres emplacements utiles :

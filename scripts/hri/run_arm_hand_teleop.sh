@@ -9,6 +9,7 @@
 # ╚══════════════════════════════════════════════════════════════╝
 
 CAM_INDEX=${1:-0}
+SERIAL_PORT=${2:-/dev/ttyACM0}
 
 echo "Chargement de l'environnement ROS 2..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -27,9 +28,10 @@ source /opt/ros/humble/setup.bash
 source "$WORKSPACE/install/setup.bash"
 
 echo "━━━ Lancement du Direct Joint Teleop + Pick&Place ━━━"
-echo "  • Fenêtre externe : OUI"
+echo "  • Fenêtre caméra OpenCV : OUI (voir show_window dans le launch)"
 echo "  • RViz            : OUI"
 echo "  • Pick & Place    : OUI"
+echo "  • Bras réel       : OUI (port $SERIAL_PORT @ 9600 baud)"
 echo ""
 echo "  Contrôles :"
 echo "    Main gauche/droite  → joint_1 (rotation base)"
@@ -49,4 +51,7 @@ ros2 launch robot_hri arm_hand_teleop.launch.py \
     show_window:=true \
     use_ros_camera:=false \
     camera_index:=$CAM_INDEX \
-    enable_pick_place:=true
+    enable_pick_place:=true \
+    use_real_robot:=true \
+    serial_port:=$SERIAL_PORT \
+    baudrate:=9600

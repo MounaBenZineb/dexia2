@@ -48,4 +48,10 @@ install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS
+  "${CMAKE_CURRENT_SOURCE_DIR}/scripts/gemini_vision_node.py"
+  "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pick_place_topic_bridge.py"
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()

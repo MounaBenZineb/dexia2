@@ -23,18 +23,19 @@ const int PULSE_FREQ = 50;
 // Variables de control
 float currentPositions[TOTAL_SERVOS];
 float targetPositions[TOTAL_SERVOS];
-int currentSpeed = 50;
+// Défaut plus bas = servo plus lent (PC peut aussi envoyer « SPD n »).
+int currentSpeed = 42;
 bool autoMode = false;
 bool isMoving = false;
 int receivedPositions = 0;
 String inputBuffer = "";
 bool inputComplete = false;
 
-// Valores ajustables para control de velocidad
-const float MAX_SMOOTH_FACTOR = 0.05;
+// Identique au code de référence (mouvement doux, SPD contrôle délai + pas).
+const float MAX_SMOOTH_FACTOR = 0.05f;
 const int MIN_DELAY = 10;
-const int MAX_DELAY = 50;
-const float THRESHOLD = 0.5;
+const int MAX_DELAY = 48;
+const float THRESHOLD = 0.5f;
 
 int angleToPulse(float angle) {
   int pulse = map(round(angle), 0, 180, SERVO_MIN_PULSE, SERVO_MAX_PULSE);
@@ -42,14 +43,12 @@ int angleToPulse(float angle) {
 }
 
 float getSmoothFactor() {
-  // Si la velocidad es menor o igual a 50, no hay suavizado
   if (currentSpeed <= NO_SMOOTH_THRESHOLD) {
-    return 1.0; // Factor que elimina el suavizado
+    return 1.0f;
   }
-  // Para velocidades mayores a 50, el suavizado es proporcional a la velocidad
-  // Cuanto menor sea la velocidad, más rápido será el suavizado
-  float speedRatio = (currentSpeed - NO_SMOOTH_THRESHOLD) / (float)(MAX_SPEED_VALUE - NO_SMOOTH_THRESHOLD);
-  float adjustedSmoothFactor = MAX_SMOOTH_FACTOR * (1 + (1 - speedRatio));
+  float speedRatio = (currentSpeed - NO_SMOOTH_THRESHOLD) /
+                     (float)(MAX_SPEED_VALUE - NO_SMOOTH_THRESHOLD);
+  float adjustedSmoothFactor = MAX_SMOOTH_FACTOR * (1.0f + (1.0f - speedRatio));
   return adjustedSmoothFactor;
 }
 
@@ -65,7 +64,6 @@ void setup() {
   pwm.setPWMFreq(PULSE_FREQ);
   Wire.setClock(400000);
 
-  // Inicializar posiciones
   for (int i = 0; i < TOTAL_SERVOS; i++) {
     currentPositions[i] = 90;
     targetPositions[i] = 90;
@@ -81,51 +79,56 @@ void loop() {
     inputComplete = false;
   }
 
-  if (autoMode && isMoving) {
-    bool allReached = true;
-    float smoothFactor = getSmoothFactor();
+  /*
+   * Même math que la référence (boucle d’interpolation).
+   * Réf. limitait ça à (autoMode && isMoving) → en MODE 0 depuis le PC les ordres
+   * sautaient d’un coup ; on interpelle toujours vers targetPositions pour des
+   * mouvements lents depuis les lignes série (/joint_command).
+   */
+  bool allReached = true;
+  float smoothFactor = getSmoothFactor();
 
-    for (int i = 0; i < TOTAL_SERVOS; i++) {
-      float diff = targetPositions[i] - currentPositions[i];
-      
-      if (abs(diff) > THRESHOLD) {
-        allReached = false;
-        
-        if (currentSpeed <= NO_SMOOTH_THRESHOLD) {
-          // Movimiento seco para velocidades <= 50
-          float step = (diff > 0) ? min(diff, 1.0) : max(diff, -1.0);
-          currentPositions[i] += step;
-        } else {
-          // Suavizado ajustado según la velocidad
-          float step = diff * smoothFactor;
-          float maxStep = 2.0 * (currentSpeed / 100.0);
-          if (abs(step) > maxStep) {
-            step = (step > 0) ? maxStep : -maxStep;
-          }
-          currentPositions[i] += step;
+  for (int i = 0; i < TOTAL_SERVOS; i++) {
+    float diff = targetPositions[i] - currentPositions[i];
+
+    if (abs(diff) > THRESHOLD) {
+      allReached = false;
+
+      if (currentSpeed <= NO_SMOOTH_THRESHOLD) {
+        float step = (diff > 0) ? min(diff, 1.0f) : max(diff, -1.0f);
+        currentPositions[i] += step;
+      } else {
+        float step = diff * smoothFactor;
+        float maxStep = 2.0f * (currentSpeed / 100.0f);
+        if (abs(step) > maxStep) {
+          step = (step > 0) ? maxStep : -maxStep;
         }
-        
-        // Aseguramos que no nos pasemos del objetivo
-        if ((diff > 0 && currentPositions[i] > targetPositions[i]) ||
-            (diff < 0 && currentPositions[i] < targetPositions[i])) {
-          currentPositions[i] = targetPositions[i];
-        }
-        
-        if (i == 5) { // Servo del antebrazo
-          float oppositePosition = 180 - currentPositions[i];
-          pwm.setPWM(OPPOSITE_SERVO_CHANNEL, 0, angleToPulse(oppositePosition));
-        }
-        
-        pwm.setPWM(servoChannels[i], 0, angleToPulse(currentPositions[i]));
+        currentPositions[i] += step;
       }
-    }
 
-    if (allReached) {
-      isMoving = false;
-      Serial.println("DONE");
-    }
+      if ((diff > 0 && currentPositions[i] > targetPositions[i]) ||
+          (diff < 0 && currentPositions[i] < targetPositions[i])) {
+        currentPositions[i] = targetPositions[i];
+      }
 
+      if (i == 5) {
+        float oppositePosition = 180 - currentPositions[i];
+        pwm.setPWM(OPPOSITE_SERVO_CHANNEL, 0, angleToPulse(oppositePosition));
+      }
+
+      pwm.setPWM(servoChannels[i], 0, angleToPulse(currentPositions[i]));
+    }
+  }
+
+  if (autoMode && isMoving && allReached) {
+    isMoving = false;
+    Serial.println("DONE");
+  }
+
+  if (!allReached) {
     delay(getMovementDelay());
+  } else {
+    delay(3);
   }
 }
 
@@ -156,24 +159,18 @@ void processSerialCommand(String command) {
 
     if (servoIndex >= 0 && servoIndex < TOTAL_SERVOS &&
         position >= MIN_SERVO_VALUE && position <= MAX_SERVO_VALUE) {
-      
+
       targetPositions[servoIndex] = position;
-      
+
+      // MODE 0 : uniquement la cible — interpolation dans loop().
       if (!autoMode) {
-        currentPositions[servoIndex] = position;
-        
-        if (servoIndex == 5) {
-          float oppositePosition = 180 - position;
-          pwm.setPWM(OPPOSITE_SERVO_CHANNEL, 0, angleToPulse(oppositePosition));
-        }
-        
-        pwm.setPWM(servoChannels[servoIndex], 0, angleToPulse(position));
-      } else {
-        receivedPositions++;
-        if (receivedPositions == TOTAL_SERVOS) {
-          isMoving = true;
-          receivedPositions = 0;
-        }
+        return;
+      }
+
+      receivedPositions++;
+      if (receivedPositions == TOTAL_SERVOS) {
+        isMoving = true;
+        receivedPositions = 0;
       }
     }
   }
@@ -189,4 +186,3 @@ void serialEvent() {
     }
   }
 }
-

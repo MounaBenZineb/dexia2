@@ -23,8 +23,9 @@ class DexiaCommandJointStatesNode(Node):
         self.declare_parameter("arm_cmd_topic", "/dexia/command/joints")
         self.declare_parameter("gripper_cmd_topic", "/dexia/command/gripper")
         self.declare_parameter("publish_rate_hz", 50.0)
-        self.declare_parameter("gripper_open_m", 0.02)
-        self.declare_parameter("gripper_close_m", 0.0)
+        # Aligné sur dexia.srdf : ouvert = 0 m, fermé = 0.02 m (prismatique URDF).
+        self.declare_parameter("gripper_open_m", 0.0)
+        self.declare_parameter("gripper_close_m", 0.02)
         self.declare_parameter(
             "arm_joint_names",
             [f"joint_{i}" for i in range(1, 7)],

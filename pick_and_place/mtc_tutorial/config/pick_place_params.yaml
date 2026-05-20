@@ -1,0 +1,74 @@
+# ═══════════════════════════════════════════════════════════════
+#  pick_place_params.yaml
+#  Paramètres du nœud pick_place_demo
+#  Override depuis le launch : ros2 launch ... object_x:=0.35
+# ═══════════════════════════════════════════════════════════════
+
+pick_place_node:
+  ros__parameters:
+
+    # ── Groupes de planification (depuis ton SRDF) ─────────────
+    arm_group:          "arm"
+    gripper_group:      "gripper"
+
+    # ── Poses nommées (depuis ton SRDF) ───────────────────────
+    arm_home_pose:      "home"
+    gripper_open_pose:  "open"
+    gripper_close_pose: "close"
+    # IK tip = grasp_frame (centre pince sur link_6) ; attache objet = attach_frame (gripper_left + joint_7).
+    gripper_open_joint_value:  0.02
+    gripper_close_joint_value: 0.006
+
+    # ── Frames TF ─────────────────────────────────────────────
+    base_frame:         "base_link"
+    eef_link:           "grasp_frame"
+    attach_link:        "attach_frame"
+    hand_frame:         "grasp_frame"
+
+    # ── Pose de l'objet à saisir [m] ──────────────────────────
+    object_x:  0.30
+    object_y:  0.00
+    object_z:  0.05
+
+    # ── Pose de dépôt [m] ─────────────────────────────────────
+    place_x:   0.30
+    place_y:   0.25
+    place_z:   0.10
+
+    # ── Distances de mouvement [m] ────────────────────────────
+    approach_distance:  0.10   # descente avant saisie
+    lift_distance:      0.10   # hauteur de soulèvement (cartésien +Z)
+    retreat_distance:   0.10   # retrait après dépôt
+    grasp_center_z_offset: 0.0
+    grasp_center_y_offset: 0.0  # affinage IK (m); l’URDF compense le décalage mesh principal
+    # Biais base_link sur la pose cible MoveTo (fallback) : centre primitive ≠ TCP entre doigts.
+    # Biais (m) sur la cible pick ; souvent 0 si grasp_frame est au centre géométrique des prismatiques.
+    grasp_goal_bias_x: 0.0
+    grasp_goal_bias_y: 0.0
+    grasp_goal_bias_z: 0.0
+    # IK MoveIt : tip SRDF = grasp_frame (link_6) ; joint_7 uniquement dans le groupe gripper.
+    grasp_ik_parent_link: ""             # si non vide : ignoré (tip forcé = eef_link), WARN au démarrage
+    grasp_ik_tool_tune_roll: 3.14159    # rad, repère TCP ; PI = top-down (Z down)
+    grasp_ik_tool_tune_pitch: 0.0
+    grasp_ik_tool_tune_yaw: 0.0
+    tcp_tool_frame: ""                   # vide = même nom que eef_link (lien TCP dans l’URDF)
+    tcp_tool_frame_required: false       # true = échec explicite si tcp_tool_frame vide (prod stricte)
+    tcp_warn_if_joint_not_fixed: true    # WARN si joint parent du TCP ≠ FIXED (FK = état défaut SRDF)
+
+    # ── Scaling vitesse/accélération [0.0 - 1.0] ─────────────
+    velocity_scaling:     0.5
+    accel_scaling:        0.5
+
+    # ── Planification ─────────────────────────────────────────
+    planning_time:        5.0  # [s] timeout OMPL
+    planning_attempts:    5    # tentatives OMPL
+    max_solutions:        8    # solutions MTC max
+    ik_timeout:           0.005
+    ik_attempts:          8
+
+    # ── Approach stage ─────────────────────────────────────────
+    enable_approach_stage: true   # activer la descente verticale avant saisie
+
+    # ── CartesianPath ─────────────────────────────────────────
+    cartesian_step_size:  0.005  # résolution [m]
+    jump_threshold:       0.0    # 0=désactivé

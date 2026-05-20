@@ -70,13 +70,6 @@
         .log-entry { margin-bottom: 4px; }
         .log-time { color: #666; margin-right: 10px; }
 
-        .gemini-box {
-            margin-top: 2rem;
-            padding: 1rem;
-            background: rgba(0, 210, 255, 0.1);
-            border-radius: 0.5rem;
-            border: 1px dashed var(--primary);
-        }
     </style>
 </head>
 <body>
@@ -86,12 +79,7 @@
         <div class="status-card">
             <p>ÉTAT ACTUEL DU ROBOT</p>
             <div id="status-text" class="robot-status status-idle">EN ATTENTE</div>
-            <p id="voice-announcement" style="color: #94a3b8; font-style: italic;">"Aucune annonce"</p>
-        </div>
-
-        <div class="gemini-box">
-            <h3 style="margin-top: 0;">Intelligence Gemini Robotics-ER</h3>
-            <p id="gemini-reasoning">Analyse du contexte spatial en cours...</p>
+            <p style="color: #94a3b8; font-style: italic;">Surveillance des statuts via /robot_status (logs ci-dessous).</p>
         </div>
 
         <div class="log-container" id="logs">
@@ -121,14 +109,7 @@
             messageType : 'std_msgs/String'
         });
 
-        const voiceListener = new ROSLIB.Topic({
-            ros : ros,
-            name : '/robot_voice',
-            messageType : 'std_msgs/String'
-        });
-
         const statusEl = document.getElementById('status-text');
-        const voiceEl = document.getElementById('voice-announcement');
 
         statusListener.subscribe((message) => {
             const status = message.data.toLowerCase();
@@ -141,11 +122,6 @@
             else statusEl.classList.add("status-active");
             
             addLog("Statut reçu : " + message.data);
-        });
-
-        voiceListener.subscribe((message) => {
-            voiceEl.innerText = '"' + message.data + '"';
-            addLog("Vocal : " + message.data);
         });
 
         function addLog(text) {

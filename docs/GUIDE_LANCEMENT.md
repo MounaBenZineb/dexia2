@@ -126,7 +126,6 @@ ros2 pkg list | grep -E "moveit_task_constructor|mtc_tutorial"
 │   ├── interface-graphique/
 │   ├── pick-and-place/
 │   ├── hand-tracking/
-│   ├── gemini-voice/
 │   └── manette-gamepad/            ← firmware (ex-hardware/gamepad)
 ├── applications/
 │   └── interface-graphique/        ← appli PySide6 (clone dexia_final)
@@ -135,7 +134,7 @@ ros2 pkg list | grep -E "moveit_task_constructor|mtc_tutorial"
 │   ├── dexia_pick_and_place/
 │   ├── moveit_bridge/              ← pont MoveIt / contrôleurs
 │   ├── mon_robot_description/      ← URDF bras
-│   ├── robot_hri/                  ← main, voix, scène
+│   ├── robot_hri/                  ← main, scène, statuts
 │   └── …                           ← panda, fanuc, FrankaTeleop, etc.
 ├── scripts/                        ← ros / hri / dexia
 ├── docs/

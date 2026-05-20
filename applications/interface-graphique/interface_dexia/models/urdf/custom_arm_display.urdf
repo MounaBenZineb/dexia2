@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<robot name="panda">
+  <material name="white"><color rgba="1 1 1 1"/></material>
+  <link name="root_link"/>
+  <joint name="root_joint" type="fixed"><parent link="root_link"/><child link="panda_link0"/><origin xyz="0 0 0" rpy="1.570796 0 0"/></joint>
+  <link name="panda_link0">
+    <visual><origin xyz="-0.0 -0.0 0.0075" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/fixed_base.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.0 0.0075" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/support_leg_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.0 0.0075" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/support_leg_2.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.0 0.0075" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/support_leg_3.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.0 0.0075" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/support_leg_4.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.0 0.0075" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/support_leg_5.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_link1">
+    <visual><origin xyz="-0.0 -0.065 -0.0" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rotating_base.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.065 -0.0" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rotating_base_central_cover.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.065 -0.0" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rotating_base_adapter_for_servo1.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.065 -0.0" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rotating_base_adapter_for_servo2.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_link2">
+    <visual><origin xyz="-0.0 -0.114 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_for_servo.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.114 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_part_for_shaft.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.114 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_rotation_joint_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.114 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_rotation_joint_2.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_link3">
+    <visual><origin xyz="-0.0 -0.24 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_arm_joint_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.24 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_arm_joint_2.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.24 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_arm_joint_3.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.24 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_arm_joint_4.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.24 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/forearm_arm_joint_5.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_link4">
+    <visual><origin xyz="0.0045 -0.279 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/arm_part_for_servos.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.279 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/arm_part_for_shafts.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_link5">
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_joint_servo.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_joint_shaft.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_joint_connector.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/servo_mount_for_gripper_rotation.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_servo_housing_rotary_part.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_shaft_support.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="0.0045 -0.377 -0.0155" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_cover.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_link6">
+    <visual><origin xyz="-0.0 -0.412 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rotary_body_of_the_gripper.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.412 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rack_gear_housing.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_leftfinger">
+    <visual><origin xyz="-0.0 -0.435 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_finger_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.435 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rack_gear_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.435 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_gear.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <link name="panda_rightfinger">
+    <visual><origin xyz="-0.0 -0.435 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/gripper_finger_2.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+    <visual><origin xyz="-0.0 -0.435 -0.014" rpy="0 0 0"/><geometry><mesh filename="package://dexia_franka_description/meshes_custom_simple/rack_gear_2.stl" scale="0.001 0.001 0.001"/></geometry><material name="white"/></visual>
+  </link>
+  <joint name="panda_joint1" type="revolute"><parent link="panda_link0"/><child link="panda_link1"/><origin xyz="0.0 0.065 0.0075" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-2.8973" upper="2.8973" effort="87" velocity="2.1750"/></joint>
+  <joint name="panda_joint2" type="revolute"><parent link="panda_link1"/><child link="panda_link2"/><origin xyz="0.0 0.049 0.02" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-2.8973" upper="2.8973" effort="87" velocity="2.1750"/></joint>
+  <joint name="panda_joint3" type="revolute"><parent link="panda_link2"/><child link="panda_link3"/><origin xyz="0.0 0.126 0.0" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-2.8973" upper="2.8973" effort="87" velocity="2.1750"/></joint>
+  <!-- Hinge like joints 2–3: axis along X (perpendicular to arm elongation in Y), not 0 1 0 (roll around arm) which detaches meshes. -->
+  <joint name="panda_joint4" type="revolute"><parent link="panda_link3"/><child link="panda_link4"/><origin xyz="-0.0045 0.039 -0.0045" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-2.8973" upper="2.8973" effort="87" velocity="2.1750"/></joint>
+  <joint name="panda_joint5" type="revolute"><parent link="panda_link4"/><child link="panda_link5"/><origin xyz="0.0 0.09799999999999998 0.0" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-2.8973" upper="2.8973" effort="87" velocity="2.1750"/></joint>
+  <joint name="panda_joint6" type="revolute"><parent link="panda_link5"/><child link="panda_link6"/><origin xyz="0.0045 0.034999999999999976 -0.0014999999999999996" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-2.8973" upper="2.8973" effort="87" velocity="2.1750"/></joint>
+  <link name="panda_link7"/>
+  <joint name="panda_joint7" type="fixed"><parent link="panda_link6"/><child link="panda_link7"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="panda_link8"/>
+  <joint name="panda_joint8" type="fixed"><parent link="panda_link7"/><child link="panda_link8"/><origin xyz="0 0 0" rpy="0 0 0"/></joint>
+  <link name="panda_hand"/>
+  <joint name="panda_hand_joint" type="fixed"><parent link="panda_link8"/><child link="panda_hand"/><origin xyz="0 0.02300000000000002 0.0" rpy="0 0 0"/></joint>
+  <joint name="panda_finger_joint1" type="prismatic"><parent link="panda_hand"/><child link="panda_leftfinger"/><origin xyz="0.012 0 0" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="0" upper="0.02" effort="20" velocity="0.2"/></joint>
+  <joint name="panda_finger_joint2" type="prismatic"><parent link="panda_hand"/><child link="panda_rightfinger"/><origin xyz="-0.012 0 0" rpy="0 0 0"/><axis xyz="-1 0 0"/><limit lower="0" upper="0.02" effort="20" velocity="0.2"/><mimic joint="panda_finger_joint1"/></joint>
+</robot>

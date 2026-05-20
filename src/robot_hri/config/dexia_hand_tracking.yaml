@@ -1,0 +1,72 @@
+# DeXia hand tracking (hand_vision_node + hand_controller_node)
+hand_vision_node:
+  ros__parameters:
+    use_ros_camera: false
+    camera_index: 0
+    show_window: true
+    publish_rate_hz: 30.0
+    color_topic: "/camera/color/image_raw"
+    depth_topic: "/camera/aligned_depth_to_color/image_raw"
+    gesture_model_filename: "gesture_recognizer.task"
+    one_euro_min_cutoff: 1.5
+    one_euro_beta: 0.007
+    gesture_stable_frames: 4
+    pick_place_ui_hints: false
+
+hand_controller_node:
+  ros__parameters:
+    # Dès que la main est détectée (flux /hand/pose), ancrage + suivi — pas besoin du rituel pouce pour démarrer.
+    auto_start_tracking: true
+    pose_topic: "/hand/pose"
+    gesture_topic: "/hand/gesture"
+    target_frame_id: "world"
+    ik_link_name: "grasp_frame"
+    arm_group_name: "dexia_arm"
+    avoid_collisions: false
+    use_current_ee_orientation: true
+    joint_states_best_effort_qos: true
+    joint_states_topic: "/joint_states"
+    arm_joint_names: ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
+    joint_command_topic: "/dexia/command/joints"
+    gripper_command_topic: "/dexia/command/gripper"
+    ik_service: "/compute_ik"
+    ik_timeout_sec: 0.15
+    command_min_period_sec: 0.05
+    max_step_m: 0.015
+    min_goal_delta_m: 0.006
+    depth_scale_m_per_mm: 0.0012
+    pixel_scale_m_per_px: 0.0008
+    axis_gain_depth_to_x: 1.0
+    axis_gain_px_to_y: 1.0
+    axis_gain_px_to_z: 1.0
+    x_limits: [0.28, 0.42]
+    y_limits: [-0.13, 0.13]
+    z_limits: [0.055, 0.28]
+    initial_pose_xyz: [0.34, 0.0, 0.20]
+    joint_lpf_alpha: 0.35
+    joint_56_lpf_alpha: 0.25
+    joint_56_max_delta_rad: 0.08
+    joint_1_y_coupling: 0.42
+    gripper_debounce_sec: 0.3
+    pre_track_enabled: true
+    pre_track_joint_degrees: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    pre_track_timeout_sec: 4.0
+    pre_track_tolerance_rad: 0.12
+    pre_track_resend_sec: 0.12
+    shutdown_home_publish_count: 5
+    coupled_y_limit_enabled: true
+    coupled_y_limit_start_z: 0.265
+    coupled_y_limit_end_z: 0.28
+    coupled_y_limit_at_end_z: 0.11
+    coupled_x_max_enabled: true
+    coupled_x_max_start_z: 0.265
+    coupled_x_max_end_z: 0.28
+    coupled_x_max_at_end_z: 0.36
+    ik_retry_on_fail: true
+    ik_max_retries: 2
+    ik_retry_z_max: 0.26
+    ik_retry_x_max: 0.38
+    ik_retry_y_scale: 0.85
+    # Bras reel : surcharges dans dexia_hand_tracking / arm_hand_teleop (use_real_hardware:=true).
+    moveit_startup_wait_sec: 0.0
+    first_ik_service_timeout_sec: 30.0

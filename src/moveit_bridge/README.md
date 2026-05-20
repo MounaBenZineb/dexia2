@@ -49,22 +49,26 @@ These names must stay aligned with URDF and MoveIt controller configuration.
 
 ## Hardware joint-to-servo mapping (PCA channels 0..7)
 
-Current deployment mapping is sequential and reserves a mirrored channel for `joint_2`:
+Le premier champ série **`bras.ino`** est un index **1…7** (voir `processSerialCommand`: `servoIndex = cmd - 1`), pas un canal PCA brut — **`0` est ignoré**.
 
-| ROS joint | PCA servo channel | Notes |
-|---|---:|---|
-| `joint_1` | 0 | base |
-| `joint_2` | 1 | primary shoulder servo |
-| `joint_3` | 3 | elbow |
-| `joint_4` | 4 | wrist roll/pitch |
-| `joint_5` | 5 | wrist |
-| `joint_6` | 6 | wrist/end-effector orientation |
-| `joint_7_left` | 7 | gripper |
-| mirror of `joint_2` | 2 | synchronized from `joint_2` |
+`servoChannels[]` dans le firmware : `{0,1,2,3,4,5,7}` → commande **7** = base sur PCA **7**, commande **1** = PCA **0**, etc.
+
+| ROS joint | Commande série (1–7) | PCA (via firmware) | Notes |
+|---|---:|---:|---|
+| `joint_1` | 7 | 7 | base |
+| `joint_2` | 6 | 5 | épaule (+ miroir via config) |
+| `joint_3` | 5 | 4 | coude |
+| `joint_4` | 4 | 3 | |
+| `joint_5` | 3 | 2 | `JOINT_INVERT` |
+| `joint_6` | 2 | 1 | `JOINT_INVERT` true |
+| `joint_7_left` | 1 | 0 | pince |
+| mirror `joint_2` | **3** (PCA 2) | 2 | voir `joint_2_mirror_servo_index` |
+
+Inversion logicielle 3D ↔ réel : `JOINT_INVERT` pour `joint_2`…`joint_5` selon essais.
 
 Mirror parameters are configured in `config/dexia_calibration.yaml`:
 
-- `joint_2_mirror_servo_index` (set to `2`)
+- `joint_2_mirror_servo_index` (serial command **3** → PCA channel **2** with `bras.ino`)
 - `joint_2_mirror_invert` (`false` by default)
 - `joint_2_mirror_deg_offset` (mechanical trim)
 

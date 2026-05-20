@@ -50,7 +50,7 @@ class DexiaTrajectoryBridgeNode(Node):
         self.declare_parameter("gripper_joint_trajectory_topic", "/dexia_gripper_controller/joint_trajectory")
         self.declare_parameter("min_point_delay_sec", 0.02)
         self.declare_parameter("last_point_settle_sec", 0.08)
-        self.declare_parameter("gripper_default_open_m", 0.02)
+        self.declare_parameter("gripper_default_open_m", 0.0)
         self.declare_parameter("subscribe_joint_states", False)
         # MoveIt Servo publishes many short JointTrajectory messages; do not sleep in the callback.
         self.declare_parameter("streaming_joint_trajectory", True)
@@ -76,10 +76,14 @@ class DexiaTrajectoryBridgeNode(Node):
         self._j2_mirror_off = float(self.get_parameter("joint_2_mirror_deg_offset").value)
 
         self._deg_offsets: Dict[str, float] = {j: 0.0 for j in JOINT_ORDER}
+        self._deg_scales: Dict[str, float] = {j: 1.0 for j in JOINT_ORDER}
         for j in JOINT_ORDER:
             p = f"calib_deg_offset_{j}"
             self.declare_parameter(p, 0.0)
             self._deg_offsets[j] = float(self.get_parameter(p).value)
+            ps = f"calib_deg_scale_{j}"
+            self.declare_parameter(ps, 1.0)
+            self._deg_scales[j] = float(self.get_parameter(ps).value)
 
         self._lock = threading.Lock()
         _defaults: Dict[str, float] = {
@@ -148,10 +152,12 @@ class DexiaTrajectoryBridgeNode(Node):
         )
 
         self._publish_joint_state()
+        # Publish joint states continuously so MoveIt always has fresh data
+        self._js_timer = self.create_timer(0.05, self._publish_joint_state)
         self.get_logger().info(
             f"Dexia trajectory bridge | actions [{arm_action}] [{grip_action}] "
             f"| topics [{arm_traj_topic}] [{grip_traj_topic}] -> {self._cmd_topic} "
-            f"| streaming_joint_trajectory={self._streaming_traj}"
+            f"| streaming_joint_trajectory={self._streaming_traj} | js @20Hz"
         )
 
     def _on_joint_states(self, msg: JointState) -> None:
@@ -182,13 +188,21 @@ class DexiaTrajectoryBridgeNode(Node):
                 prev = self._prev_js_pos.get(j, pos)
                 msg.velocity.append((pos - prev) / dt)
                 self._prev_js_pos[j] = pos
+            # MoveIt attend aussi joint_7_right (miroir de la pince dans l'URDF).
+            if "joint_7_left" in self._joint_positions:
+                gpos = float(self._joint_positions["joint_7_left"])
+                msg.name.append("joint_7_right")
+                msg.position.append(gpos)
+                prev_g = self._prev_js_pos.get("joint_7_right", gpos)
+                msg.velocity.append((gpos - prev_g) / dt)
+                self._prev_js_pos["joint_7_right"] = gpos
         self._js_pub.publish(msg)
 
     def _send_servo_batch(self) -> None:
         with self._lock:
             snap = dict(self._joint_positions)
         for j in JOINT_ORDER:
-            deg = joint_to_deg(snap[j], j, deg_offsets=self._deg_offsets)
+            deg = joint_to_deg(snap[j], j, deg_offsets=self._deg_offsets, deg_scales=self._deg_scales)
             servo = JOINT_TO_SERVO[j]
             self._cmd_pub.publish(String(data=f"{servo} {deg:.1f}"))
             if j == "joint_2" and self._j2_mirror_servo > 0:

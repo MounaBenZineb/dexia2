@@ -3,7 +3,7 @@
 <package format="3">
   <name>robot_hri</name>
   <version>0.0.0</version>
-  <description>Package pour l'interaction humain-robot avancée avec Gemini API et synthèse vocale</description>
+  <description>Interaction humain-robot (main, scène, suivi de statut)</description>
   <maintainer email="bessma@todo.todo">bessma</maintainer>
   <license>Apache License 2.0</license>
 
@@ -13,8 +13,10 @@
   <depend>moveit_msgs</depend>
   <depend>shape_msgs</depend>
   <depend>sensor_msgs</depend>
+  <exec_depend>tf2_ros</exec_depend>
   <depend>cv_bridge</depend>
   <depend>ament_index_python</depend>
+  <exec_depend>python3-yaml</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

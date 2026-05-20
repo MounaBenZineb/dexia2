@@ -16,7 +16,7 @@ pick_place_node:
     gripper_open_pose:  "open"
     gripper_close_pose: "close"
     # IK tip = grasp_frame (centre pince sur link_6) ; attache objet = attach_frame (gripper_left + joint_7).
-    gripper_open_joint_value:  0.02
+    gripper_open_joint_value:  0.0
     gripper_close_joint_value: 0.006
 
     # ── Frames TF ─────────────────────────────────────────────
@@ -56,16 +56,17 @@ pick_place_node:
     tcp_warn_if_joint_not_fixed: true    # WARN si joint parent du TCP ≠ FIXED (FK = état défaut SRDF)
 
     # ── Scaling vitesse/accélération [0.0 - 1.0] ─────────────
-    velocity_scaling:     0.5
-    accel_scaling:        0.5
+    # 0.30 : démos voix plus douces, freinage moins sec sur 6 axes
+    velocity_scaling:     0.30
+    accel_scaling:        0.30
 
     # ── Planification ─────────────────────────────────────────
-    planning_time:        5.0  # [s] timeout OMPL
-    planning_attempts:    5    # tentatives OMPL
+    planning_time:        8.0  # [s] timeout OMPL — réduit les échecs sur trajectoires contraintes
+    planning_attempts:    8    # tentatives OMPL — robustesse
     max_solutions:        8    # solutions MTC max
-    ik_timeout:           0.005
-    ik_attempts:          8
+    ik_timeout:           0.01 # convergence IK 6 axes
+    ik_attempts:          12   # plus d'essais IK avant abandon
 
     # ── CartesianPath ─────────────────────────────────────────
-    cartesian_step_size:  0.005  # résolution [m]
-    jump_threshold:       0.0    # 0=désactivé
+    cartesian_step_size:  0.003  # résolution [m] — chemins approche/lift/retreat plus lisses
+    jump_threshold:       0.0    # 0=désactivé (laisser tant qu'aucun saut articulaire observé)

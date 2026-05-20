@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="custom_arm">
+  <xacro:arg name="initial_positions_file" default="initial_positions.yaml"/>
+  <xacro:arg name="ros2_control_hardware_type" default="mock_components"/>
+
+  <!-- Import custom arm URDF -->
+  <xacro:include filename="$(find mon_robot_description)/urdf/robot.urdf"/>
+
+  <!-- Import custom arm ros2_control description -->
+  <xacro:include filename="panda.ros2_control.xacro"/>
+  <xacro:custom_arm_ros2_control
+      name="CustomArmFakeSystem"
+      initial_positions_file="$(arg initial_positions_file)"
+      ros2_control_hardware_type="$(arg ros2_control_hardware_type)"/>
+</robot>

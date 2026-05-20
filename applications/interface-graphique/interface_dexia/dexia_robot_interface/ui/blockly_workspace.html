@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script src="lib/blockly/blockly_compressed.js"></script>
+  <script src="lib/blockly/blocks_compressed.js"></script>
+  <script src="lib/blockly/javascript_compressed.js"></script>
+  <script src="lib/blockly/msg/fr.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #e8ecf2; font-family: system-ui, "Segoe UI", sans-serif; }
+    #blocklyDiv { position: absolute; inset: 0; }
+    .blocklyMainBackground { stroke: rgba(39,39,103,0.18) !important; fill: #f4f6fa !important; }
+    .blocklyToolboxDiv { background: #1e1e2e !important; border-right: 2px solid rgba(255,206,10,0.35) !important; }
+    .blocklyTreeRow { height: 34px !important; line-height: 34px !important; margin: 4px 8px !important; border-radius: 8px !important; padding-left: 6px !important; }
+    .blocklyTreeLabel { color: #f5f5f7 !important; font-size: 12px !important; font-weight: 600 !important; }
+    .blocklyTreeSelected .blocklyTreeLabel { color: #ffce0a !important; }
+    .blocklyTreeRow:hover { background: rgba(255,206,10,0.12) !important; }
+    .blocklyFlyoutBackground { fill: #2a2d3a !important; }
+    .blocklyScrollbarHandle { fill: rgba(255,206,10,0.45) !important; }
+    .blocklyTreeIcon { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="blocklyDiv"></div>
+  
+  <xml id="toolbox" style="display:none">
+    <category name="Mouvement" colour="#4C97FF">
+      <block type="dexia_move_to">
+        <field name="X">0.20</field>
+        <field name="Y">0.00</field>
+        <field name="Z">0.15</field>
+      </block>
+      <block type="dexia_move_up">
+        <field name="STEP">0.02</field>
+      </block>
+      <block type="dexia_move_down">
+        <field name="STEP">0.02</field>
+      </block>
+    </category>
+    <category name="Pince" colour="#0FBD8C">
+      <block type="dexia_open_gripper"></block>
+      <block type="dexia_close_gripper"></block>
+    </category>
+    <category name="Actions" colour="#FFAB19">
+      <block type="dexia_wait">
+        <field name="TIME">1</field>
+      </block>
+      <block type="dexia_repeat">
+        <field name="N">2</field>
+      </block>
+    </category>
+    <category name="Scénarios" colour="#9966FF">
+      <block type="dexia_pick_object">
+        <field name="SHAPE">cylinder</field>
+        <field name="COLOR">blue</field>
+      </block>
+      <block type="dexia_place_object">
+        <field name="WHERE">front</field>
+        <field name="PX">0.28</field>
+        <field name="PY">0.10</field>
+        <field name="PZ">0.12</field>
+      </block>
+      <block type="dexia_home_position"></block>
+    </category>
+    <category name="Sécurité" colour="#E53935">
+      <block type="dexia_stop_robot"></block>
+      <block type="dexia_safe_position"></block>
+    </category>
+    <category name="Joints" colour="#5C81A6">
+      <block type="dexia_joint1_deg"></block>
+      <block type="dexia_joint2_deg"></block>
+      <block type="dexia_joint3_deg"></block>
+      <block type="dexia_joint4_deg"></block>
+      <block type="dexia_joint5_deg"></block>
+      <block type="dexia_joint6_deg"></block>
+      <block type="dexia_read_joints"></block>
+    </category>
+    <category name="Objets (simu)" colour="#A65C81">
+      <block type="dexia_sim_cyl_blue"></block>
+      <block type="dexia_sim_cube_red"></block>
+      <block type="dexia_sim_sphere_green"></block>
+      <block type="dexia_sim_custom">
+        <field name="SHAPE">box</field>
+        <field name="R">80</field>
+        <field name="G">120</field>
+        <field name="B">200</field>
+        <field name="X">0.35</field>
+        <field name="Y">0.09</field>
+        <field name="Z">0.15</field>
+        <field name="SIZE">0.0096</field>
+        <field name="HEIGHT">0.048</field>
+      </block>
+    </category>
+  </xml>
+
+  <xml id="startBlocks" style="display:none">
+    <block type="dexia_home_position" x="48" y="72"></block>
+  </xml>
+
+  <script>
+    (function () {
+      var H = {
+        movement: '#4C97FF',
+        gripper: '#0FBD8C',
+        actions: '#FFAB19',
+        scenarios: '#9966FF',
+        safety: '#E53935',
+        joints: '#5C81A6',
+        sim: '#A65C81'
+      };
+
+      Blockly.Blocks['dexia_move_to'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Aller à position')
+            .appendField('x').appendField(new Blockly.FieldNumber(0.2, -2, 2, 0.01), 'X')
+            .appendField('y').appendField(new Blockly.FieldNumber(0, -2, 2, 0.01), 'Y')
+            .appendField('z').appendField(new Blockly.FieldNumber(0.15, -0.5, 1, 0.01), 'Z');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.movement);
+          this.setTooltip('Déplace l’outil vers une position (mètres, repère robot).');
+        }
+      };
+
+      Blockly.Blocks['dexia_move_up'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Monter de')
+            .appendField(new Blockly.FieldNumber(0.02, 0.001, 0.5, 0.005), 'STEP')
+            .appendField('m');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.movement);
+          this.setTooltip('Déplace verticalement vers le haut (relatif).');
+        }
+      };
+
+      Blockly.Blocks['dexia_move_down'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Descendre de')
+            .appendField(new Blockly.FieldNumber(0.02, 0.001, 0.5, 0.005), 'STEP')
+            .appendField('m');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.movement);
+          this.setTooltip('Déplace verticalement vers le bas (relatif).');
+        }
+      };
+
+      Blockly.Blocks['dexia_open_gripper'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Ouvrir la pince');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.gripper);
+        }
+      };
+
+      Blockly.Blocks['dexia_close_gripper'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Fermer la pince');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.gripper);
+        }
+      };
+
+      Blockly.Blocks['dexia_wait'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Attendre')
+            .appendField(new Blockly.FieldNumber(1, 0, 3600, 0.1), 'TIME')
+            .appendField('secondes');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.actions);
+        }
+      };
+
+      Blockly.Blocks['dexia_repeat'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Répéter')
+            .appendField(new Blockly.FieldNumber(2, 1, 9999, 1), 'N')
+            .appendField('fois');
+          this.appendStatementInput('DO').appendField('faire');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.actions);
+          this.setTooltip('Répète une série de blocs.');
+        }
+      };
+
+      Blockly.Blocks['dexia_pick_object'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Prendre l’objet —')
+            .appendField(new Blockly.FieldDropdown([
+              ['forme : indifférent', 'any'],
+              ['cylindre', 'cylinder'],
+              ['cube', 'box'],
+              ['sphère', 'sphere']
+            ]), 'SHAPE');
+          this.appendDummyInput()
+            .appendField('couleur')
+            .appendField(new Blockly.FieldDropdown([
+              ['indifférent', 'any'],
+              ['bleu', 'blue'],
+              ['rouge', 'red'],
+              ['vert', 'green'],
+              ['jaune', 'yellow']
+            ]), 'COLOR');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.scenarios);
+          this.setTooltip(
+            'Va au-dessus de l’objet choisi (même logique que les blocs Objets simu), puis referme la pince.'
+          );
+        }
+      };
+
+      Blockly.Blocks['dexia_place_object'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Déposer l’objet —')
+            .appendField(new Blockly.FieldDropdown([
+              ['devant le bras', 'front'],
+              ['à gauche', 'left'],
+              ['à droite', 'right'],
+              ['derrière', 'back'],
+              ['position précise (x,y,z)', 'custom']
+            ]), 'WHERE');
+          this.appendDummyInput()
+            .appendField('si précis : x')
+            .appendField(new Blockly.FieldNumber(0.28, -2, 2, 0.01), 'PX')
+            .appendField('y')
+            .appendField(new Blockly.FieldNumber(0.1, -0.5, 2, 0.01), 'PY')
+            .appendField('z')
+            .appendField(new Blockly.FieldNumber(0.12, -2, 2, 0.01), 'PZ');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.scenarios);
+          this.setTooltip(
+            'Déplace d’abord vers l’emplacement (relatif au bout de bras, ou x,y,z si « position précise »), puis ouvre la pince.'
+          );
+        }
+      };
+
+      Blockly.Blocks['dexia_home_position'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Position initiale');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.scenarios);
+        }
+      };
+
+      Blockly.Blocks['dexia_stop_robot'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Arrêter le robot');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.safety);
+          this.setTooltip('Demande l’arrêt du mouvement (comme le bouton stop).');
+        }
+      };
+
+      Blockly.Blocks['dexia_safe_position'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Retour position sûre');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.safety);
+        }
+      };
+
+      for (var ji = 1; ji <= 6; ji++) {
+        (function (n) {
+          Blockly.Blocks['dexia_joint' + n + '_deg'] = {
+            init: function () {
+              this.appendDummyInput()
+                .appendField('Définir joint ' + n + ' à')
+                .appendField(new Blockly.FieldNumber(0, -360, 360, 1), 'DEG')
+                .appendField('°');
+              this.setPreviousStatement(true);
+              this.setNextStatement(true);
+              this.setColour(H.joints);
+              this.setTooltip('Règle ce joint à l’angle indiqué (degrés) ; les 5 autres gardent leur valeur actuelle.');
+            }
+          };
+        })(ji);
+      }
+
+      Blockly.Blocks['dexia_read_joints'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Lire position des joints (°)');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.joints);
+          this.setTooltip('Mémorise joint_1_deg … joint_6_deg pour blocs variables avancés (contexte du programme).');
+        }
+      };
+
+      Blockly.Blocks['dexia_sim_cyl_blue'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Ajouter cylindre bleu');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.sim);
+          this.setTooltip('Ajoute un cylindre bleu dans la vue 3D locale (éducation / démo).');
+        }
+      };
+      Blockly.Blocks['dexia_sim_cube_red'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Ajouter cube rouge');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.sim);
+          this.setTooltip('Ajoute un cube rouge dans la vue 3D locale.');
+        }
+      };
+      Blockly.Blocks['dexia_sim_sphere_green'] = {
+        init: function () {
+          this.appendDummyInput().appendField('Ajouter sphère verte');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.sim);
+          this.setTooltip('Ajoute une sphère verte dans la vue 3D locale.');
+        }
+      };
+      Blockly.Blocks['dexia_sim_custom'] = {
+        init: function () {
+          this.appendDummyInput()
+            .appendField('Ajouter objet personnalisé')
+            .appendField(new Blockly.FieldDropdown([
+              ['cube', 'box'],
+              ['sphère', 'sphere'],
+              ['cylindre', 'cylinder']
+            ]), 'SHAPE');
+          this.appendDummyInput()
+            .appendField('R').appendField(new Blockly.FieldNumber(128, 0, 255, 1), 'R')
+            .appendField('G').appendField(new Blockly.FieldNumber(128, 0, 255, 1), 'G')
+            .appendField('B').appendField(new Blockly.FieldNumber(128, 0, 255, 1), 'B');
+          this.appendDummyInput()
+            .appendField('x').appendField(new Blockly.FieldNumber(0.35, -2, 2, 0.01), 'X')
+            .appendField('y').appendField(new Blockly.FieldNumber(0.09, -0.5, 2, 0.01), 'Y')
+            .appendField('z').appendField(new Blockly.FieldNumber(0.15, -2, 2, 0.01), 'Z');
+          this.appendDummyInput()
+            .appendField('taille / rayon').appendField(new Blockly.FieldNumber(0.0096, 0.002, 0.01, 0.0005), 'SIZE');
+          this.appendDummyInput()
+            .appendField('hauteur cyl.').appendField(new Blockly.FieldNumber(0.048, 0.006, 0.07, 0.002), 'HEIGHT');
+          this.setPreviousStatement(true);
+          this.setNextStatement(true);
+          this.setColour(H.sim);
+          this.setTooltip(
+            'Cube : demi-arête (m). Sphère : rayon. Cylindre : rayon + hauteur. '
+            + 'Cube / sphère : taille max. ≈ ouverture pince (DEXIA_GRIPPER_OPEN). Cylindre : rayon idem, hauteur plus grande possible (objet allongé).'
+          );
+        }
+      };
+
+      /* ——— Générateur JavaScript : produit du code qui remplit le tableau program ——— */
+      Blockly.JavaScript['dexia_move_to'] = function (block) {
+        var x = Number(block.getFieldValue('X'));
+        var y = Number(block.getFieldValue('Y'));
+        var z = Number(block.getFieldValue('Z'));
+        return 'program.push({"action":"move","x":' + x + ',"y":' + y + ',"z":' + z + '});\n';
+      };
+      Blockly.JavaScript['dexia_move_up'] = function (block) {
+        var s = Number(block.getFieldValue('STEP'));
+        return 'program.push({"action":"move_up","step":' + s + '});\n';
+      };
+      Blockly.JavaScript['dexia_move_down'] = function (block) {
+        var s = Number(block.getFieldValue('STEP'));
+        return 'program.push({"action":"move_down","step":' + s + '});\n';
+      };
+      Blockly.JavaScript['dexia_open_gripper'] = function () {
+        return 'program.push({"action":"open_gripper"});\n';
+      };
+      Blockly.JavaScript['dexia_close_gripper'] = function () {
+        return 'program.push({"action":"close_gripper"});\n';
+      };
+      Blockly.JavaScript['dexia_wait'] = function (block) {
+        var t = Number(block.getFieldValue('TIME'));
+        return 'program.push({"action":"wait","time":' + t + '});\n';
+      };
+      Blockly.JavaScript['dexia_repeat'] = function (block) {
+        var n = Number(block.getFieldValue('N'));
+        var branch = Blockly.JavaScript.statementToCode(block, 'DO') || '';
+        return 'for (var __r = 0; __r < ' + n + '; __r++) {\n' + branch + '}\n';
+      };
+      Blockly.JavaScript['dexia_pick_object'] = function (block) {
+        var sh = block.getFieldValue('SHAPE');
+        var co = block.getFieldValue('COLOR');
+        return 'program.push({"action":"pick_object","shape":"' + sh + '","color":"' + co + '"});\n';
+      };
+      Blockly.JavaScript['dexia_place_object'] = function (block) {
+        var w = block.getFieldValue('WHERE');
+        var px = Number(block.getFieldValue('PX'));
+        var py = Number(block.getFieldValue('PY'));
+        var pz = Number(block.getFieldValue('PZ'));
+        return 'program.push({"action":"place_object","where":"' + w + '","x":' + px + ',"y":' + py + ',"z":' + pz + '});\n';
+      };
+      Blockly.JavaScript['dexia_home_position'] = function () {
+        return 'program.push({"action":"home_position"});\n';
+      };
+      Blockly.JavaScript['dexia_stop_robot'] = function () {
+        return 'program.push({"action":"stop_robot"});\n';
+      };
+      Blockly.JavaScript['dexia_safe_position'] = function () {
+        return 'program.push({"action":"safe_position"});\n';
+      };
+
+      for (var jjs = 1; jjs <= 6; jjs++) {
+        (function (n) {
+          Blockly.JavaScript['dexia_joint' + n + '_deg'] = function (block) {
+            var d = Number(block.getFieldValue('DEG'));
+            return 'program.push({"action":"set_joint_deg","joint":' + n + ',"deg":' + d + '});\n';
+          };
+        })(jjs);
+      }
+      Blockly.JavaScript['dexia_read_joints'] = function () {
+        return 'program.push({"action":"read_joints"});\n';
+      };
+      Blockly.JavaScript['dexia_sim_cyl_blue'] = function () {
+        return 'program.push({"action":"add_sim_cylinder_blue"});\n';
+      };
+      Blockly.JavaScript['dexia_sim_cube_red'] = function () {
+        return 'program.push({"action":"add_sim_cube_red"});\n';
+      };
+      Blockly.JavaScript['dexia_sim_sphere_green'] = function () {
+        return 'program.push({"action":"add_sim_sphere_green"});\n';
+      };
+      Blockly.JavaScript['dexia_sim_custom'] = function (block) {
+        var sh = block.getFieldValue('SHAPE');
+        var r = Number(block.getFieldValue('R'));
+        var g = Number(block.getFieldValue('G'));
+        var b = Number(block.getFieldValue('B'));
+        var x = Number(block.getFieldValue('X'));
+        var y = Number(block.getFieldValue('Y'));
+        var z = Number(block.getFieldValue('Z'));
+        var sz = Number(block.getFieldValue('SIZE'));
+        var ht = Number(block.getFieldValue('HEIGHT'));
+        return 'program.push({"action":"add_sim_custom","shape":"' + sh + '","r":' + r + ',"g":' + g + ',"b":' + b +
+          ',"x":' + x + ',"y":' + y + ',"z":' + z + ',"size":' + sz + ',"height":' + ht + '});\n';
+      };
+
+      /** Export JSON pédagogique : garde repeat { action, count, steps }. */
+      function blockToStep(block) {
+        if (!block) return null;
+        var t = block.type;
+        if (t === 'dexia_move_to') {
+          return { action: 'move', x: Number(block.getFieldValue('X')), y: Number(block.getFieldValue('Y')), z: Number(block.getFieldValue('Z')) };
+        }
+        if (t === 'dexia_move_up') return { action: 'move_up', step: Number(block.getFieldValue('STEP')) };
+        if (t === 'dexia_move_down') return { action: 'move_down', step: Number(block.getFieldValue('STEP')) };
+        if (t === 'dexia_open_gripper') return { action: 'open_gripper' };
+        if (t === 'dexia_close_gripper') return { action: 'close_gripper' };
+        if (t === 'dexia_wait') return { action: 'wait', time: Number(block.getFieldValue('TIME')) };
+        if (t === 'dexia_repeat') {
+          var inner = [];
+          var ch = block.getInputTargetBlock('DO');
+          while (ch) {
+            var s = blockToStep(ch);
+            if (s) inner.push(s);
+            ch = ch.getNextBlock();
+          }
+          return { action: 'repeat', count: Number(block.getFieldValue('N')), steps: inner };
+        }
+        if (t === 'dexia_pick_object') {
+          return {
+            action: 'pick_object',
+            shape: block.getFieldValue('SHAPE'),
+            color: block.getFieldValue('COLOR')
+          };
+        }
+        if (t === 'dexia_place_object') {
+          return {
+            action: 'place_object',
+            where: block.getFieldValue('WHERE'),
+            x: Number(block.getFieldValue('PX')),
+            y: Number(block.getFieldValue('PY')),
+            z: Number(block.getFieldValue('PZ'))
+          };
+        }
+        if (t === 'dexia_home_position') return { action: 'home_position' };
+        if (t === 'dexia_stop_robot') return { action: 'stop_robot' };
+        if (t === 'dexia_safe_position') return { action: 'safe_position' };
+        if (t === 'dexia_read_joints') return { action: 'read_joints' };
+        if (t === 'dexia_sim_cyl_blue') return { action: 'add_sim_cylinder_blue' };
+        if (t === 'dexia_sim_cube_red') return { action: 'add_sim_cube_red' };
+        if (t === 'dexia_sim_sphere_green') return { action: 'add_sim_sphere_green' };
+        if (t === 'dexia_sim_custom') {
+          return {
+            action: 'add_sim_custom',
+            shape: block.getFieldValue('SHAPE'),
+            r: Number(block.getFieldValue('R')),
+            g: Number(block.getFieldValue('G')),
+            b: Number(block.getFieldValue('B')),
+            x: Number(block.getFieldValue('X')),
+            y: Number(block.getFieldValue('Y')),
+            z: Number(block.getFieldValue('Z')),
+            size: Number(block.getFieldValue('SIZE')),
+            height: Number(block.getFieldValue('HEIGHT'))
+          };
+        }
+        if (t.indexOf('dexia_joint') === 0 && t.indexOf('_deg') > 0) {
+          var nn = parseInt(t.replace('dexia_joint', '').replace('_deg', ''), 10);
+          if (nn >= 1 && nn <= 6) {
+            return { action: 'set_joint_deg', joint: nn, deg: Number(block.getFieldValue('DEG')) };
+          }
+        }
+        return null;
+      }
+
+      function collectProgramFromWorkspace() {
+        if (!window.workspace) return [];
+        var program = [];
+        var tops = workspace.getTopBlocks(true);
+        for (var i = 0; i < tops.length; i++) {
+          var root = tops[i];
+          if (root.getParent()) continue;
+          if (root.previousConnection && root.previousConnection.isConnected()) continue;
+          var b = root;
+          while (b) {
+            var step = blockToStep(b);
+            if (step) program.push(step);
+            b = b.getNextBlock();
+          }
+        }
+        return program;
+      }
+
+      /** Même résultat que le parcours structurel ; utile pour enseigner Blockly.JavaScript. */
+      window.getProgramJSONFromJS = function () {
+        if (!window.workspace) return '[]';
+        Blockly.JavaScript.init(workspace);
+        var program = [];
+        var tops = workspace.getTopBlocks(true);
+        for (var i = 0; i < tops.length; i++) {
+          var root = tops[i];
+          if (root.getParent()) continue;
+          if (root.previousConnection && root.previousConnection.isConnected()) continue;
+          var code = '';
+          var b = root;
+          while (b) {
+            code += Blockly.JavaScript.blockToCode(b);
+            b = b.getNextBlock();
+          }
+          try {
+            (new Function('program', code))(program);
+          } catch (e) {
+            console.error('Blockly.JavaScript export:', e);
+          }
+        }
+        return JSON.stringify(program);
+    };
+
+      window.getProgramJSON = function () {
+        return JSON.stringify(collectProgramFromWorkspace());
+      };
+
+      function actionToBlock(step) {
+        var t = step.action;
+        var b;
+        if (t === 'move') {
+          b = workspace.newBlock('dexia_move_to');
+          b.setFieldValue(String(step.x != null ? step.x : 0.2), 'X');
+          b.setFieldValue(String(step.y != null ? step.y : 0), 'Y');
+          b.setFieldValue(String(step.z != null ? step.z : 0.15), 'Z');
+        } else if (t === 'move_up') {
+          b = workspace.newBlock('dexia_move_up');
+          b.setFieldValue(String(step.step != null ? step.step : 0.02), 'STEP');
+        } else if (t === 'move_down') {
+          b = workspace.newBlock('dexia_move_down');
+          b.setFieldValue(String(step.step != null ? step.step : 0.02), 'STEP');
+        } else if (t === 'open_gripper') b = workspace.newBlock('dexia_open_gripper');
+        else if (t === 'close_gripper') b = workspace.newBlock('dexia_close_gripper');
+        else if (t === 'wait') {
+          b = workspace.newBlock('dexia_wait');
+          b.setFieldValue(String(step.time != null ? step.time : 1), 'TIME');
+        } else if (t === 'repeat') {
+          b = workspace.newBlock('dexia_repeat');
+          b.setFieldValue(String(step.count != null ? step.count : step.n != null ? step.n : 2), 'N');
+          var inner = step.steps || [];
+          if (inner.length) {
+            var firstInner = buildChain(inner);
+            if (firstInner && b.getInput('DO').connection) {
+              b.getInput('DO').connection.connect(firstInner.previousConnection);
+            }
+          }
+        } else if (t === 'pick_object') {
+          b = workspace.newBlock('dexia_pick_object');
+          if (step.shape) b.setFieldValue(String(step.shape), 'SHAPE');
+          if (step.color) b.setFieldValue(String(step.color), 'COLOR');
+        } else if (t === 'place_object') {
+          b = workspace.newBlock('dexia_place_object');
+          if (step.where) b.setFieldValue(String(step.where), 'WHERE');
+          if (step.x != null) b.setFieldValue(String(step.x), 'PX');
+          if (step.y != null) b.setFieldValue(String(step.y), 'PY');
+          if (step.z != null) b.setFieldValue(String(step.z), 'PZ');
+        }
+        else if (t === 'home_position') b = workspace.newBlock('dexia_home_position');
+        else if (t === 'stop_robot') b = workspace.newBlock('dexia_stop_robot');
+        else if (t === 'safe_position') b = workspace.newBlock('dexia_safe_position');
+        else if (t === 'read_joints') b = workspace.newBlock('dexia_read_joints');
+        else if (t === 'add_sim_cylinder_blue') b = workspace.newBlock('dexia_sim_cyl_blue');
+        else if (t === 'add_sim_cube_red') b = workspace.newBlock('dexia_sim_cube_red');
+        else if (t === 'add_sim_sphere_green') b = workspace.newBlock('dexia_sim_sphere_green');
+        else if (t === 'add_sim_custom') {
+          b = workspace.newBlock('dexia_sim_custom');
+          if (step.shape) b.setFieldValue(String(step.shape), 'SHAPE');
+          if (step.r != null) b.setFieldValue(String(step.r), 'R');
+          if (step.g != null) b.setFieldValue(String(step.g), 'G');
+          if (step.b != null) b.setFieldValue(String(step.b), 'B');
+          if (step.x != null) b.setFieldValue(String(step.x), 'X');
+          if (step.y != null) b.setFieldValue(String(step.y), 'Y');
+          if (step.z != null) b.setFieldValue(String(step.z), 'Z');
+          if (step.size != null) b.setFieldValue(String(step.size), 'SIZE');
+          if (step.height != null) b.setFieldValue(String(step.height), 'HEIGHT');
+        } else if (t === 'set_joint_deg') {
+          var jn = parseInt(step.joint, 10) || 1;
+          var bt = 'dexia_joint' + jn + '_deg';
+          if (!Blockly.Blocks[bt]) return null;
+          b = workspace.newBlock(bt);
+          b.setFieldValue(String(step.deg != null ? step.deg : 0), 'DEG');
+        } else return null;
+        return b;
+      }
+
+      function buildChain(steps) {
+        var prev = null;
+        var first = null;
+        for (var i = 0; i < steps.length; i++) {
+          var blk = actionToBlock(steps[i]);
+          if (!blk) continue;
+          blk.initSvg();
+          blk.render();
+          if (!first) first = blk;
+          if (prev && prev.nextConnection && blk.previousConnection) {
+            prev.nextConnection.connect(blk.previousConnection);
+          }
+          prev = blk;
+        }
+        return first;
+      }
+
+      window.loadProgramJSON = function (jsonStr) {
+        if (!window.workspace) return;
+        var data;
+        try {
+          data = JSON.parse(jsonStr || '[]');
+        } catch (e) {
+          console.error(e);
+          return;
+        }
+        if (!Array.isArray(data)) return;
+        workspace.clear();
+        var head = buildChain(data);
+        if (head) {
+          head.moveBy(48, 72);
+        }
+        workspace.render();
+      };
+
+      window.clearBlocklyWorkspace = function () {
+        if (window.workspace) workspace.clear();
+      };
+
+      window.appendProgramStepJSON = function (jsonStr) {
+        var step;
+        try {
+          step = JSON.parse(jsonStr || '{}');
+        } catch (e) { return; }
+        if (!step || !step.action) return;
+        var b = actionToBlock(step);
+        if (!b) return;
+        b.initSvg();
+        b.render();
+        var tops = workspace.getTopBlocks(false);
+        var last = null;
+        for (var i = 0; i < tops.length; i++) {
+          var t = tops[i];
+          if (!t.previousConnection || !t.previousConnection.isConnected()) {
+            var x = t;
+            while (x.getNextBlock()) x = x.getNextBlock();
+            last = x;
+          }
+        }
+        if (last && last.nextConnection && b.previousConnection) {
+          last.nextConnection.connect(b.previousConnection);
+        }
+        b.moveBy(48, 120);
+        workspace.render();
+      };
+
+      try {
+        window.workspace = Blockly.inject('blocklyDiv', {
+            toolbox: document.getElementById('toolbox'),
+            media: 'lib/blockly/media/',
+          zoom: { controls: true, wheel: true, startScale: 1.0 },
+          grid: { spacing: 22, length: 3, colour: 'rgba(39,39,103,0.14)', snap: true },
+          trashcan: true,
+          sounds: false
+        });
+        var start = document.getElementById('startBlocks');
+        if (start) Blockly.Xml.domToWorkspace(start, workspace);
+      } catch (e) {
+        console.error('Blockly inject', e);
+      }
+    })();
+  </script>
+</body>
+</html>

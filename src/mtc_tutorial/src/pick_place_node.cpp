@@ -285,7 +285,7 @@ public:
     get_parameter_or("gripper_close_pose", gripper_close_pose_, std::string("close"));
     // Cibles articulaires pour ouvrir/fermer sans groupe SRDF « gripper » séparé (évite chevauchement
     // joint_7_left avec la chaîne arm → grasp_frame dans MTC Connect).
-    get_parameter_or("gripper_open_joint_value", gripper_open_joint_value_, 0.02);
+    get_parameter_or("gripper_open_joint_value", gripper_open_joint_value_, 0.0);
     get_parameter_or("gripper_close_joint_value", gripper_close_joint_value_, 0.006);
     get_parameter_or("base_frame", base_frame_, std::string("base_link"));
     get_parameter_or("eef_link", eef_link_, std::string("grasp_frame"));
@@ -361,6 +361,14 @@ public:
 
     apply_scene_client_ = create_client<moveit_msgs::srv::ApplyPlanningScene>(apply_scene_service_);
     get_scene_client_ = create_client<moveit_msgs::srv::GetPlanningScene>(get_scene_service_);
+
+    {
+      rclcpp::QoS exec_qos(10);
+      exec_qos.reliable();
+      exec_qos.transient_local();
+      exec_status_pub_ =
+          create_publisher<std_msgs::msg::String>("/pick_place_execution_status", exec_qos);
+    }
 
     rclcpp::QoS trigger_qos(10);
     trigger_qos.reliability(RMW_QOS_POLICY_RELIABILITY_RELIABLE);
@@ -571,6 +579,15 @@ private:
     }
     RCLCPP_ERROR(get_logger(), "Timeout: move_group non disponible (verifie le launch).");
     return false;
+  }
+
+  void publishExecStatus(const std::string& code, const std::string& detail) {
+    if (!exec_status_pub_) {
+      return;
+    }
+    std_msgs::msg::String out;
+    out.data = code + "|" + detail;
+    exec_status_pub_->publish(out);
   }
 
   /// Attend la réponse d'un service sans spin_until_future_complete : le nœud est déjà dans
@@ -809,6 +826,7 @@ private:
       RCLCPP_WARN(get_logger(),
                   "trigger_pick_place: id invalide '%s' (ex: box_red_5, circle_blue_4, cylinder_yellow_2).",
                   raw.c_str());
+      publishExecStatus("INVALID_TRIGGER", raw);
       return;
     }
     target_object_id_ = raw;
@@ -839,6 +857,7 @@ private:
     }
 
     RCLCPP_INFO(get_logger(), "Target object: %s", target_object_id_.c_str());
+    publishExecStatus("START", target_object_id_);
 
     if (use_rviz_target_pose_) {
       const auto deadline =
@@ -860,14 +879,17 @@ private:
     }
 
     if (!waitForMoveGroupServices()) {
+      publishExecStatus("FAILED", "move_group_services_timeout|" + target_object_id_);
       return;
     }
 
     if (!applyPlanningScene(buildPlanningSceneDiff())) {
+      publishExecStatus("FAILED", "apply_planning_scene|" + target_object_id_);
       return;
     }
 
     if (!verifyObjectInScene(target_object_id_)) {
+      publishExecStatus("FAILED", "object_not_in_scene|" + target_object_id_);
       return;
     }
 
@@ -891,6 +913,7 @@ private:
       task = createTask();
     } catch (const std::exception& e) {
       RCLCPP_ERROR(get_logger(), "Creation tache MTC refusee: %s", e.what());
+      publishExecStatus("FAILED", std::string("create_task|") + target_object_id_ + "|" + e.what());
       return;
     }
     struct ActiveTaskScope {
@@ -933,6 +956,7 @@ private:
     }
     if (!plan_result) {
       RCLCPP_ERROR(get_logger(), "Echec planification MTC (plan retourne false).");
+      publishExecStatus("FAILED_PLAN", target_object_id_);
       const auto& fails = task.failures();
       size_t i = 0;
       for (const auto& f : fails) {
@@ -956,6 +980,7 @@ private:
                 task.failures().size());
     if (n_sol == 0) {
       RCLCPP_ERROR(get_logger(), "Aucune solution MTC (liste vide).");
+      publishExecStatus("FAILED_NO_SOLUTION", target_object_id_);
       return;
     }
 
@@ -967,12 +992,15 @@ private:
     const auto result = task.execute(*task.solutions().front());
     if (result.val != moveit_msgs::msg::MoveItErrorCodes::SUCCESS) {
       RCLCPP_ERROR(get_logger(), "Echec execution MTC (code=%d).", result.val);
+      publishExecStatus("FAILED_EXECUTE",
+                        target_object_id_ + "|code=" + std::to_string(static_cast<int>(result.val)));
       if (force_motion_on_failure_) {
         executeForcedArmMotion();
       }
       return;
     }
     RCLCPP_INFO(get_logger(), "Pick & place termine avec succes.");
+    publishExecStatus("SUCCESS", target_object_id_);
     moved_objects_.insert(target_object_id_);
   }
 
@@ -1399,6 +1427,7 @@ private:
 
   rclcpp::Client<moveit_msgs::srv::ApplyPlanningScene>::SharedPtr apply_scene_client_;
   rclcpp::Client<moveit_msgs::srv::GetPlanningScene>::SharedPtr get_scene_client_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr exec_status_pub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr trigger_sub_;
   rclcpp::Subscription<geometry_msgs::msg::PointStamped>::SharedPtr clicked_point_sub_;
   rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr goal_pose_sub_;
@@ -1417,7 +1446,7 @@ private:
   std::string arm_home_pose_;
   std::string gripper_open_pose_;
   std::string gripper_close_pose_;
-  double gripper_open_joint_value_{0.02};
+  double gripper_open_joint_value_{0.0};
   double gripper_close_joint_value_{0.006};
   std::string base_frame_;
   std::string eef_link_;

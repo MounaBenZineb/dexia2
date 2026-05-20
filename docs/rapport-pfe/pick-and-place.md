@@ -25,7 +25,7 @@ Le pipeline type documenté dans le code suit la chaîne : **CurrentState → 
 
 ## 4. Intégration avec le reste du projet
 
-- **Déclenchement vocal / scène** : publication sur le topic `/trigger_pick_place` (`std_msgs/String`) reconnue par le nœud pick & place en mode écoute.
+- **Déclenchement externe** : publication sur le topic `/trigger_pick_place` (`std_msgs/String`) reconnue par le nœud pick & place en mode écoute.
 - **Scripts** : `scripts/ros/launch_pick_place.sh`, `scripts/dexia/launch_dexia_pick_place.sh` ; détection du workspace via `scripts/lib/colcon_root.sh`.
 - **Lancement simplifié** : `bash features/pick-and-place/run.sh`.
 

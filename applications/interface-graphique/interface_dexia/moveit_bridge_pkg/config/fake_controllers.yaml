@@ -1,0 +1,22 @@
+moveit_controller_manager: moveit_fake_controller_manager/MoveItFakeControllerManager
+moveit_manage_controllers: false
+
+moveit_fake_controller_manager:
+  controller_names:
+    - fake_dexia_arm_controller
+    - fake_dexia_gripper_controller
+
+  fake_dexia_arm_controller:
+    type: interpolate
+    joints:
+      - joint_1
+      - joint_2
+      - joint_3
+      - joint_4
+      - joint_5
+      - joint_6
+
+  fake_dexia_gripper_controller:
+    type: interpolate
+    joints:
+      - joint_7_left

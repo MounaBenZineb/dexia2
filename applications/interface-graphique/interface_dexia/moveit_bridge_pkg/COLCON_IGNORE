@@ -1,0 +1,2 @@
+Duplicate of src/moveit_bridge; colcon refuses two packages with the same name.
+Build and run the package from src/moveit_bridge only.

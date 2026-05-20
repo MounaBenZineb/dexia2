@@ -17,6 +17,7 @@ setup(
                 "launch/dexia_hand_teleop_moveit_stack.launch.py",
                 "launch/dexia_real_pickplace.launch.py",
                 "launch/dexia_real_headless.launch.py",
+                "launch/dexia_pick_place_vision.launch.py",
             ],
         ),
         (
@@ -25,9 +26,11 @@ setup(
                 "config/dexia.srdf",
                 "config/kinematics.yaml",
                 "config/ompl_planning.yaml",
+                "config/joint_limits.yaml",
                 "config/fake_controllers.yaml",
                 "config/dexia_real_controllers.yaml",
                 "config/dexia_calibration.yaml",
+                "config/pick_place_config.yaml",
                 "config/dexia_moveit.rviz",
             ],
         ),
@@ -46,6 +49,7 @@ setup(
             "dexia_trajectory_bridge_node = moveit_bridge.dexia_trajectory_bridge_node:main",
             "dexia_command_joint_states_node = moveit_bridge.dexia_command_joint_states_node:main",
             "joint_calibration_node = moveit_bridge.joint_calibration_node:main",
+            "pick_place_orchestrator_node = moveit_bridge.pick_place_orchestrator:main",
         ],
     },
 )
